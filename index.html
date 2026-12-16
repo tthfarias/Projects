@@ -1247,23 +1247,43 @@ function saveBackupEmail() {
 }
 
 async function enviarBackupAutomatico(emailDestino, datosJSON) {
-  const respuesta = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(emailDestino)}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify({
-      _subject: `Respaldo BarberCash - ${localDateStr()}`,
-      mensaje: `Copia de seguridad automática de BarberCash (${movs.length} movimientos). Copiá el texto JSON de abajo y pegalo en Ajustes -> Restaurar para recuperar tus datos:`,
-      respaldo_json: datosJSON
-    })
-  });
-
-  if (!respuesta.ok) {
-    throw new Error('Error al enviar respaldo');
+  if (window.location.protocol === 'file:') {
+    throw new Error('Debes abrir la app desde GitHub Pages (https://), no como archivo local.');
   }
-  return respuesta.json();
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+  try {
+    const respuesta = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(emailDestino)}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({
+        _subject: `Respaldo BarberCash - ${localDateStr()}`,
+        _captcha: 'false',
+        mensaje: `Copia de seguridad automática de BarberCash (${movs.length} movimientos). Copiá el texto JSON de abajo y pegalo en Ajustes -> Restaurar para recuperar tus datos:`,
+        respaldo_json: datosJSON
+      }),
+      signal: controller.signal
+    });
+
+    clearTimeout(timeoutId);
+    const resultado = await respuesta.json();
+
+    if (!respuesta.ok || resultado.success === 'false') {
+      throw new Error(resultado.message || 'FormSubmit rechazó el envío.');
+    }
+    return resultado;
+  } catch (error) {
+    clearTimeout(timeoutId);
+    if (error.name === 'AbortError') {
+      throw new Error('Tiempo agotado (10s). El servidor de correo no respondió.');
+    }
+    throw error;
+  }
 }
 
 async function sendBackupToEmail() {
@@ -1298,7 +1318,7 @@ async function sendBackupToEmail() {
     await enviarBackupAutomatico(emailTarget, datosJSON);
     toast('¡Respaldo enviado! Revisá tu correo (la 1ra vez confirmá el mail de FormSubmit) ✅');
   } catch (err) {
-    toast('No se pudo enviar el mail. Verificá tu conexión a internet ❌');
+    toast(err.message || 'No se pudo enviar el mail ❌');
   } finally {
     if (btn) {
       btn.disabled = false;
@@ -1453,7 +1473,7 @@ function toast(msg) {
   toastTimer = setTimeout(() => {
     t.classList.remove('opacity-100');
     t.classList.add('opacity-0');
-  }, 3200);
+  }, 4000);
 }
 
 /* INICIALIZACIÓN */
