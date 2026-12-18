@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Il Gioco del Nove — Online (PeerJS)</title>
+  <title>Nueve Tallado</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -234,9 +234,9 @@
         <li><b class="text-white">Objetivo:</b> Conseguir <b class="text-accent">9</b> (o lo más cerca posible) sumando tus cartas y restando las decenas.</li>
         <li><b class="text-white">Valores:</b> Del As (1) al 7 valen su número. <b class="text-accent">Reina = 1</b>, <b class="text-accent">Caballo = 2</b>, <b class="text-accent">Rey = 3</b>.</li>
         <li><b class="text-white">Reparto y apuesta:</b> Todos reciben la <b class="text-white">1.ª carta</b>, luego apuestan y después reciben obligatoriamente la <b class="text-white">2.ª carta</b>.</li>
-        <li><b class="text-white">Apuesta y pozo:</b> El Banca define el pozo. Podés apostar menor al pozo, igual al pozo o <b class="text-accent">«Como llegue»</b> (jugás por el pozo acumulado).</li>
+        <li><b class="text-white">Apuesta y pozo:</b> El Banca define el pozo. Podés apostar menor al pozo (editable de a 50), igual al pozo o <b class="text-accent">«Como llegue»</b> (jugás por el pozo acumulado).</li>
         <li><b class="text-white">Máximo 3 cartas:</b> Con 2 cartas en mano, cada uno puede pedir solo <b class="text-white">1 carta más</b> (3 en total).</li>
-        <li><b class="text-white">9 con dos cartas:</b> Si el <b class="text-white">Banca</b> saca 9 con 2 cartas, <b class="text-red-400">no hay lugar</b> y todos los demás pierden. Si un <b class="text-white">jugador</b> saca 9 con 2 cartas, <b class="text-accent">hay lugar</b> y pasa a ser el nuevo Banca en la siguiente ronda.</li>
+        <li><b class="text-white">9 con dos cartas:</b> Si el <b class="text-white">Banca</b> saca 9 con 2 cartas, <b class="text-red-400">no hay lugar</b> y todos los demás pierden. Si no saca 9, <b class="text-accent">hay lugar</b>; y si un jugador saca 9 con 2 cartas, pasa a ser el nuevo Banca en la próxima ronda.</li>
       </ul>
       <button onclick="toggleRules(false)" class="w-full py-2.5 rounded-xl bg-accent text-bg text-xs font-extrabold hover:bg-white transition">
         ¡Entendido!
@@ -273,18 +273,17 @@
     let hostConn = null;
     let clientConns = {};
 
-    // Autoridad de estado en el Host de red; el rol de Banca (bankerId) puede rotar a cualquier jugador
     let state = {
       phase: 'lobby', // lobby | betting | playing | dealer | ended
       banner: 'Esperando jugadores...',
       deckCount: 40,
       pot: 500,
       turnIndex: -1,
-      bankerId: null, // ID de quien hace de Banca actualmente
+      bankerId: null,
       pendingNewBankerId: null,
-      notice: null,   // { id, icon, title, text }
+      notice: null,
       dealer: { id: 'dealer', name: 'Banca', hand: [], reveal: false, status: '' },
-      players: []     // [{ id, name, balance, bet, betMode, hand, reveal, status }]
+      players: []
     };
     let deck = [];
     let lastNoticeId = 0;
@@ -405,7 +404,7 @@
           name: String(msg.name).slice(0, 14),
           balance: 1000,
           bet: 100,
-          betMode: 'custom', // 'custom' | 'pot' | 'llegue'
+          betMode: 'custom',
           hand: [],
           reveal: false,
           status: 'Listo'
@@ -441,8 +440,9 @@
           p.bet = Math.max(10, Math.min(state.pot, p.balance));
           p.status = `Pozo (${p.bet})`;
         } else {
-          const raw = Math.max(10, parseInt(msg.amount, 10) || 100);
-          const capped = Math.min(raw, state.pot, p.balance);
+          const raw = Math.max(50, parseInt(msg.amount, 10) || 50);
+          const rounded = Math.round(raw / 50) * 50;
+          const capped = Math.min(rounded, state.pot, p.balance);
           p.betMode = 'custom';
           p.bet = capped;
           p.status = `Apuesta ${capped}`;
@@ -509,11 +509,10 @@
       renderAll();
     }
 
-    /* ================= FLUJO DE LA RONDA (NUEVAS REGLAS) ================= */
+    /* ================= FLUJO DE LA RONDA ================= */
     function hostStartRound() {
       if (!state.players.length) return;
 
-      // Si en la mano anterior un jugador hizo 9 con dos cartas, ahora toma la Banca
       if (state.pendingNewBankerId) {
         const nb = state.players.find(p => p.id === state.pendingNewBankerId);
         if (nb) {
@@ -524,13 +523,13 @@
       }
 
       deck = createDeck();
-      state.dealer.hand = [deck.pop()]; // 1.ª carta del Banca
+      state.dealer.hand = [deck.pop()];
       state.dealer.reveal = false;
       state.dealer.status = '1.ª carta repartida';
 
       state.players.forEach(p => {
-        if (p.balance < 10) p.balance = 1000;
-        p.hand = [deck.pop()]; // 1.ª carta de cada jugador
+        if (p.balance < 50) p.balance = 1000;
+        p.hand = [deck.pop()];
         p.reveal = false;
         p.betMode = 'custom';
         p.bet = Math.min(100, state.pot, p.balance);
@@ -539,14 +538,13 @@
 
       state.deckCount = deck.length;
       state.phase = 'betting';
-      state.banner = '1.ª carta repartida. Apuesten (menor, igual al pozo o "Como llegue") antes de la 2.ª.';
+      state.banner = '1.ª carta repartida. Apuesten (de a 50, igual al pozo o "Como llegue") antes de la 2.ª.';
       broadcastState();
     }
 
     function hostDealSecondCards() {
       if (!state.players.length || state.phase !== 'betting') return;
 
-      // Todos reciben obligatoriamente la 2.ª carta
       state.dealer.hand.push(deck.pop());
       state.players.forEach(p => {
         p.hand.push(deck.pop());
@@ -580,7 +578,7 @@
         return;
       }
 
-      // Si algún jugador hizo 9 con 2 cartas: avisar que HAY LUGAR y marcar para tomar la Banca
+      // Si el Banca NO hizo 9 con dos cartas, avisar que HAY LUGAR
       const naturalPlayers = state.players.filter(p => calcScore(p.hand) === 9);
       if (naturalPlayers.length > 0) {
         const winner = naturalPlayers[0];
@@ -592,14 +590,19 @@
         triggerNotice(
           '🌟',
           '¡HAY LUGAR!',
-          `${winner.name} hizo 9 con dos cartas. En la próxima mano puede pasar a ser el nuevo Banca.`
+          `El Banca no hizo 9 con dos cartas (${dealerScore2}). Además, ${winner.name} hizo 9 con dos cartas y pasa a ser el nuevo Banca en la próxima mano.`
+        );
+      } else {
+        triggerNotice(
+          '✅',
+          '¡HAY LUGAR!',
+          `El Banca no hizo 9 con dos cartas (${dealerScore2}). Sigue la mano: cada jugador puede pedir 1 carta más (máx. 3) o plantarse.`
         );
       }
 
       state.phase = 'playing';
       state.turnIndex = 0;
 
-      // Saltar automáticamente a quienes ya tienen 9 con 2 cartas
       while (state.turnIndex < state.players.length && calcScore(state.players[state.turnIndex].hand) === 9) {
         state.turnIndex++;
       }
@@ -647,7 +650,6 @@
       state.players.forEach(p => {
         p.reveal = true;
         const pScore = calcScore(p.hand);
-        // Si apostó "Como llegue", juega por el pozo acumulado actual
         const stake = p.betMode === 'llegue' ? state.pot : p.bet;
 
         if (pScore > dScore) {
@@ -730,7 +732,6 @@
       document.getElementById('deckCount').textContent = state.deckCount;
       document.getElementById('potDisplay').textContent = state.pot;
 
-      // Mostrar modal de aviso si hay uno nuevo
       if (state.notice && state.notice.id !== lastNoticeId) {
         lastNoticeId = state.notice.id;
         document.getElementById('noticeIcon').textContent = state.notice.icon;
@@ -799,6 +800,24 @@
       sendAction({ type: 'setPot', amount: val });
     }
 
+    function adjustCustomBet(delta, maxBet) {
+      const input = document.getElementById('customBetInput');
+      if (!input) return;
+      const current = parseInt(input.value, 10) || 50;
+      const next = Math.max(50, Math.min(maxBet, current + delta));
+      input.value = next;
+    }
+
+    function submitCustomBet(maxBet) {
+      const input = document.getElementById('customBetInput');
+      if (!input) return;
+      let val = parseInt(input.value, 10) || 50;
+      val = Math.round(val / 50) * 50;
+      val = Math.max(50, Math.min(maxBet, val));
+      input.value = val;
+      sendToHost({ type: 'bet', mode: 'custom', amount: val });
+    }
+
     function renderControls() {
       const bar = document.getElementById('controlsBar');
       const banker = amIBanker();
@@ -854,18 +873,31 @@
           return;
         }
         if (state.phase === 'betting') {
-          const halfPot = Math.max(10, Math.floor(state.pot / 2));
+          const maxBet = Math.max(50, Math.min(state.pot, me.balance));
+          const curBet = Math.min(Math.max(50, me.bet || 50), maxBet);
           bar.innerHTML = `
-            <span class="font-mono text-muted text-xs">Apostar (antes de 2.ª):</span>
-            <button onclick="sendToHost({type:'bet', mode:'custom', amount:${halfPot}})" class="px-3 py-1.5 rounded-lg bg-bg border border-slate text-light hover:border-accent font-mono font-bold text-xs">
-              Menor (${halfPot})
-            </button>
-            <button onclick="sendToHost({type:'bet', mode:'pot'})" class="px-3 py-1.5 rounded-lg bg-bg border border-slate text-white hover:border-accent font-mono font-bold text-xs">
-              Igual al pozo (${state.pot})
-            </button>
-            <button onclick="sendToHost({type:'bet', mode:'llegue'})" class="px-3 py-1.5 rounded-lg bg-accent/15 border border-accent text-accent hover:bg-accent hover:text-bg font-mono font-bold text-xs">
-              Como llegue
-            </button>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <span class="font-mono text-muted text-xs">Apostar (de a 50):</span>
+              <div class="flex items-center gap-1">
+                <button onclick="adjustCustomBet(-50, ${maxBet})" class="px-2.5 py-1.5 rounded-lg bg-bg border border-slate text-white hover:border-accent font-mono font-bold text-xs">
+                  −50
+                </button>
+                <input id="customBetInput" type="number" min="50" max="${maxBet}" step="50" value="${curBet}"
+                  class="w-20 bg-bg border border-slate rounded-lg px-2 py-1.5 text-center text-xs font-mono font-bold text-accent focus:outline-none focus:border-accent" />
+                <button onclick="adjustCustomBet(50, ${maxBet})" class="px-2.5 py-1.5 rounded-lg bg-bg border border-slate text-white hover:border-accent font-mono font-bold text-xs">
+                  +50
+                </button>
+                <button onclick="submitCustomBet(${maxBet})" class="px-3 py-1.5 rounded-lg bg-slate text-white hover:bg-accent hover:text-bg font-mono font-bold text-xs transition">
+                  Apostar
+                </button>
+              </div>
+              <button onclick="sendToHost({type:'bet', mode:'pot'})" class="px-3 py-1.5 rounded-lg bg-bg border border-slate text-white hover:border-accent font-mono font-bold text-xs">
+                Igual al pozo (${state.pot})
+              </button>
+              <button onclick="sendToHost({type:'bet', mode:'llegue'})" class="px-3 py-1.5 rounded-lg bg-accent/15 border border-accent text-accent hover:bg-accent hover:text-bg font-mono font-bold text-xs">
+                Como llegue
+              </button>
+            </div>
           `;
         } else if (state.phase === 'playing' && state.players[state.turnIndex]?.id === myId) {
           const canHit = me.hand.length < 3;
