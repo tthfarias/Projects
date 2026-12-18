@@ -3,43 +3,316 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generador de QR</title>
+  <title>Generador de códigos QR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-</head>
-<body class="min-h-screen bg-slate-950 text-white flex items-center justify-center p-4">
-  <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-6 text-center space-y-4">
-    <h1 class="text-xl font-black text-amber-400">Generador de QR</h1>
-    <input id="urlInput" type="url" placeholder="https://tu-link.github.io/..."
-      class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
-    <button onclick="generarQR()" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold hover:bg-amber-400">
-      Generar QR
-    </button>
-    <div id="qrcode" class="flex justify-center bg-white p-4 rounded-xl hidden"></div>
-    <button id="downloadBtn" onclick="descargarQR()" class="hidden w-full py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold hover:bg-slate-700">
-      Descargar PNG
-    </button>
-  </div>
-
-  <script>
-    let qr;
-    function generarQR() {
-      const url = document.getElementById('urlInput').value.trim();
-      if (!url) return;
-      const box = document.getElementById('qrcode');
-      box.innerHTML = '';
-      box.classList.remove('hidden');
-      qr = new QRCode(box, { text: url, width: 200, height: 200 });
-      document.getElementById('downloadBtn').classList.remove('hidden');
+  <script src="https://unpkg.com/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: #05070e;
+      color: #f8fafc;
+      min-height: 100vh;
     }
 
-    function descargarQR() {
-      const img = document.querySelector('#qrcode img') || document.querySelector('#qrcode canvas');
-      if (!img) return;
-      const a = document.createElement('a');
-      a.href = img.tagName === 'CANVAS' ? img.toDataURL('image/png') : img.src;
-      a.download = 'mi-qr.png';
-      a.click();
+    /* Fondo oscuro con grilla sutil y halos violeta/celeste */
+    .hero-bg {
+      background-color: #05070e;
+      background-image:
+        radial-gradient(circle at 78% 22%, rgba(124, 58, 237, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 22% 82%, rgba(14, 165, 233, 0.16) 0%, transparent 45%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 42px 42px, 42px 42px;
+    }
+
+    /* Texto con degradé violeta -> celeste */
+    .text-gradient {
+      background: linear-gradient(90deg, #9b87f5 0%, #7aa2f7 45%, #56ccf2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Línea divisoria con degradé */
+    .gradient-bar {
+      height: 3px;
+      width: 140px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #8b5cf6 0%, #38bdf8 100%);
+    }
+
+    /* Tarjeta blanca para el QR */
+    .qr-card {
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.55),
+        0 0 60px rgba(124, 58, 237, 0.18);
+    }
+
+    .tab-btn.active {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: #8b5cf6;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="hero-bg flex items-center justify-center p-5 sm:p-8">
+
+  <main class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+    <!-- COLUMNA IZQUIERDA: Título + Formulario -->
+    <section class="lg:col-span-7 space-y-6">
+      <div class="space-y-3">
+        <p class="text-[11px] sm:text-xs font-bold tracking-[0.18em] uppercase text-sky-400">
+          Herramienta gratuita
+        </p>
+
+        <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-[1.05] text-white">
+          Generador de<br />
+          <span class="text-gradient">códigos QR</span>
+        </h1>
+
+        <p class="text-sm sm:text-base text-slate-400 max-w-md leading-relaxed">
+          Enlaces, Wi-Fi, contactos o texto. Con logo, en color y sin registro.
+        </p>
+
+        <div class="pt-1">
+          <div class="gradient-bar"></div>
+        </div>
+      </div>
+
+      <!-- Pestañas de tipo -->
+      <div class="flex flex-wrap gap-2">
+        <button data-mode="url" onclick="setMode('url')" class="tab-btn active px-3.5 py-1.5 rounded-xl border border-slate-700 bg-slate-900/60 text-xs font-semibold text-slate-300 transition">
+          🔗 Enlace
+        </button>
+        <button data-mode="wifi" onclick="setMode('wifi')" class="tab-btn px-3.5 py-1.5 rounded-xl border border-slate-700 bg-slate-900/60 text-xs font-semibold text-slate-300 transition">
+          📶 Wi-Fi
+        </button>
+        <button data-mode="text" onclick="setMode('text')" class="tab-btn px-3.5 py-1.5 rounded-xl border border-slate-700 bg-slate-900/60 text-xs font-semibold text-slate-300 transition">
+          📝 Texto
+        </button>
+      </div>
+
+      <!-- Campos dinámicos -->
+      <div class="bg-slate-950/60 border border-slate-800/90 backdrop-blur-md rounded-2xl p-4 sm:p-5 space-y-4">
+        <!-- MODO URL -->
+        <div id="fields-url" class="space-y-1.5">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">URL o enlace</label>
+          <input id="urlInput" type="url" value="https://github.com" placeholder="https://tu-pagina.github.io/..."
+            oninput="updateQR()"
+            class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400" />
+        </div>
+
+        <!-- MODO WIFI -->
+        <div id="fields-wifi" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Nombre de red (SSID)</label>
+            <input id="wifiSsid" type="text" placeholder="MiWiFi" oninput="updateQR()"
+              class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <div class="space-y-1.5">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Contraseña</label>
+            <input id="wifiPass" type="text" placeholder="12345678" oninput="updateQR()"
+              class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <div class="sm:col-span-2 space-y-1.5">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Seguridad</label>
+            <select id="wifiType" onchange="updateQR()"
+              class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400">
+              <option value="WPA">WPA / WPA2 / WPA3</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">Sin contraseña</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- MODO TEXTO -->
+        <div id="fields-text" class="hidden space-y-1.5">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Texto libre</label>
+          <textarea id="textInput" rows="2" placeholder="Escribí un mensaje, alias, dirección..." oninput="updateQR()"
+            class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400"></textarea>
+        </div>
+
+        <!-- Colores y logo -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <div class="space-y-1">
+            <label class="block text-[11px] font-semibold text-slate-400">Color 1</label>
+            <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-1.5">
+              <input id="color1" type="color" value="#6d28d9" oninput="updateQR()" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+              <span id="color1Label" class="text-xs font-mono text-slate-300">#6d28d9</span>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="block text-[11px] font-semibold text-slate-400">Color 2</label>
+            <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-1.5">
+              <input id="color2" type="color" value="#1e3a8a" oninput="updateQR()" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+              <span id="color2Label" class="text-xs font-mono text-slate-300">#1e3a8a</span>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="block text-[11px] font-semibold text-slate-400">Logo (opcional)</label>
+            <div class="flex gap-1.5">
+              <label class="flex-1 text-center cursor-pointer bg-slate-900/90 hover:bg-slate-800 border border-slate-700 rounded-xl px-2 py-2 text-xs font-semibold text-slate-200 transition">
+                Subir imagen
+                <input id="logoInput" type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden" />
+              </label>
+              <button id="clearLogoBtn" onclick="clearLogo()" title="Quitar logo"
+                class="hidden px-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-400 hover:text-white">
+                ✕
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMNA DERECHA: Tarjeta blanca del QR + botones de descarga -->
+    <section class="lg:col-span-5 flex flex-col items-center gap-5">
+      <div class="qr-card flex items-center justify-center">
+        <div id="qrContainer" class="flex items-center justify-center"></div>
+      </div>
+
+      <div class="flex items-center gap-3 w-full max-w-[300px]">
+        <button onclick="downloadQR('png')"
+          class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-sky-500 hover:brightness-110 text-sm font-bold text-white shadow-lg transition">
+          Descargar PNG
+        </button>
+        <button onclick="downloadQR('svg')"
+          class="px-4 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-sm font-bold text-slate-200 transition">
+          SVG
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    let currentMode = 'url';
+    let logoDataUrl = '';
+
+    const qrCode = new QRCodeStyling({
+      width: 240,
+      height: 240,
+      data: 'https://github.com',
+      margin: 4,
+      dotsOptions: {
+        type: 'dots',
+        gradient: {
+          type: 'linear',
+          rotation: Math.PI / 4,
+          colorStops: [
+            { offset: 0, color: '#6d28d9' },
+            { offset: 1, color: '#1e3a8a' }
+          ]
+        }
+      },
+      cornersSquareOptions: {
+        type: 'extra-rounded',
+        color: '#4c3b9c'
+      },
+      cornersDotOptions: {
+        type: 'dot',
+        color: '#4c3b9c'
+      },
+      backgroundOptions: {
+        color: '#ffffff'
+      },
+      imageOptions: {
+        crossOrigin: 'anonymous',
+        margin: 6,
+        imageSize: 0.35
+      }
+    });
+
+    qrCode.append(document.getElementById('qrContainer'));
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      ['url', 'wifi', 'text'].forEach(m => {
+        document.getElementById(`fields-${m}`).classList.toggle('hidden', m !== mode);
+      });
+      updateQR();
+    }
+
+    function getQRData() {
+      if (currentMode === 'url') {
+        return document.getElementById('urlInput').value.trim() || 'https://github.com';
+      }
+      if (currentMode === 'wifi') {
+        const ssid = document.getElementById('wifiSsid').value.trim();
+        const pass = document.getElementById('wifiPass').value;
+        const type = document.getElementById('wifiType').value;
+        if (!ssid) return 'WIFI:T:WPA;S:MiWiFi;P:12345678;;';
+        return `WIFI:T:${type};S:${ssid};P:${type === 'nopass' ? '' : pass};;`;
+      }
+      return document.getElementById('textInput').value.trim() || 'Hola!';
+    }
+
+    function updateQR() {
+      const c1 = document.getElementById('color1').value;
+      const c2 = document.getElementById('color2').value;
+      document.getElementById('color1Label').textContent = c1;
+      document.getElementById('color2Label').textContent = c2;
+
+      qrCode.update({
+        data: getQRData(),
+        image: logoDataUrl || undefined,
+        dotsOptions: {
+          type: 'dots',
+          gradient: {
+            type: 'linear',
+            rotation: Math.PI / 4,
+            colorStops: [
+              { offset: 0, color: c1 },
+              { offset: 1, color: c2 }
+            ]
+          }
+        },
+        cornersSquareOptions: {
+          type: 'extra-rounded',
+          color: c1
+        },
+        cornersDotOptions: {
+          type: 'dot',
+          color: c2
+        }
+      });
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        logoDataUrl = e.target.result;
+        document.getElementById('clearLogoBtn').classList.remove('hidden');
+        updateQR();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearLogo() {
+      logoDataUrl = '';
+      document.getElementById('logoInput').value = '';
+      document.getElementById('clearLogoBtn').classList.add('hidden');
+      updateQR();
+    }
+
+    function downloadQR(ext) {
+      qrCode.download({ name: 'codigo-qr', extension: ext });
     }
   </script>
 </body>
