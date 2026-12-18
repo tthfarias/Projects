@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis Proyectos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            bg: '#0e0f11',
+            panel: '#17181c',
+            panel2: '#1f2127',
+            border: '#2a2d35',
+            gold: '#e6b34d',
+            goldDim: '#b98a2e'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { background-color: #0e0f11; color: #f2f2f2; font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-gold selection:text-bg">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-20 bg-bg/85 backdrop-blur-md border-b border-border px-4 py-4">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-panel2 border border-border flex items-center justify-center text-gold font-black">
+          &lt;/&gt;
+        </div>
+        <span class="font-extrabold text-lg tracking-tight">Portafolio <span class="text-gold">Web</span></span>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs sm:text-sm">
+        <a id="githubProfileLink" href="https://github.com/TU-USUARIO" target="_blank" rel="noopener noreferrer"
+           class="px-3.5 py-2 rounded-xl bg-panel2 border border-border text-neutral-200 hover:border-gold hover:text-gold font-semibold transition">
+          GitHub ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-10 sm:py-14 space-y-10">
+
+    <!-- PRESENTACIÓN -->
+    <section class="space-y-3 max-w-2xl">
+      <span class="inline-block text-[11px] uppercase tracking-widest text-gold bg-gold/10 border border-gold/30 px-3 py-1 rounded-full font-bold">
+        Proyectos disponibles
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+        Aplicaciones y herramientas <span class="text-gold">en vivo</span>
+      </h1>
+      <p class="text-neutral-400 text-sm sm:text-base leading-relaxed">
+        Elegí cualquier tarjeta para abrir el proyecto directamente. Todas las apps están pensadas para funcionar rápido tanto en celular como en PC.
+      </p>
+    </section>
+
+    <!-- FILTRO RÁPIDO -->
+    <section class="flex flex-wrap items-center gap-2" id="filters"></section>
+
+    <!-- GRILLA DE PROYECTOS -->
+    <section id="projectsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-border px-4 py-6 text-center text-xs text-neutral-500">
+    Hecho para <a id="footerGithub" href="https://github.com/TU-USUARIO" target="_blank" rel="noopener noreferrer" class="text-neutral-300 hover:text-gold underline">GitHub Pages</a>
+  </footer>
+
+  <script>
+    // ================= CONFIGURACIÓN RÁPIDA =================
+    const GITHUB_USER = 'tthfarias'; // Cambiá por tu usuario de GitHub
+
+    const PROJECTS = [
+      {
+        title: 'BarberCash',
+        category: 'Finanzas',
+        emoji: '💈',
+        description: 'Control de ingresos, gastos y ganancia neta mensual en ARS con carga rápida en 1 toque, gráficos acumulativos y backup JSON.',
+        tags: ['HTML', 'Tailwind', 'Chart.js', 'LocalStorage'],
+        url: `https://${GITHUB_USER}.github.io/BarberCash/`,
+        repo: `https://github.com/${GITHUB_USER}/BarberCash`,
+        status: 'En vivo'
+      },
+      {
+        title: 'Multas y Comisarías GIS',
+        category: 'Mapas',
+        emoji: '🗺️',
+        description: 'Gestión de comisarías y registro geolocalizado de multas vehiculares con mapa interactivo, filtros y estadísticas.',
+        tags: ['Leaflet.js', 'OpenStreetMap', 'Chart.js'],
+        url: `https://${GITHUB_USER}.github.io/policia-multas-gis/`,
+        repo: `https://github.com/${GITHUB_USER}/policia-multas-gis`,
+        status: 'Demo'
+      },
+      {
+        title: 'Transcriptor Legal',
+        category: 'Productividad',
+        emoji: '🎙️',
+        description: 'Aplicación web para transcripción de audio y video pensada para uso jurídico y revisión ágil de grabaciones.',
+        tags: ['JavaScript', 'Audio/Video', 'Web'],
+        url: `https://${GITHUB_USER}.github.io/transcriptor-legal/`,
+        repo: `https://github.com/${GITHUB_USER}/transcriptor-legal`,
+        status: 'En desarrollo'
+      },
+      {
+        title: "Texas Hold'em Poker",
+        category: 'Juegos',
+        emoji: '🃏',
+        description: 'Mesa de póker interactiva en el navegador con oponentes controlados por IA (Elena, Mateo y Víctor).',
+        tags: ['HTML5', 'CSS', 'JavaScript'],
+        url: `https://${GITHUB_USER}.github.io/poker/`,
+        repo: `https://github.com/${GITHUB_USER}/poker`,
+        status: 'Demo'
+      }
+    ];
+
+    // ================= LÓGICA =================
+    document.getElementById('githubProfileLink').href = `https://github.com/${GITHUB_USER}`;
+    document.getElementById('footerGithub').href = `https://github.com/${GITHUB_USER}`;
+
+    let activeCategory = 'Todos';
+
+    function renderFilters() {
+      const categories = ['Todos', ...new Set(PROJECTS.map(p => p.category))];
+      const el = document.getElementById('filters');
+      el.innerHTML = categories.map(cat => {
+        const active = cat === activeCategory;
+        return `
+          <button onclick="setCategory('${cat}')"
+            class="px-4 py-1.5 rounded-full text-xs font-bold border transition ${
+              active
+                ? 'bg-gold text-bg border-gold'
+                : 'bg-panel2 text-neutral-300 border-border hover:border-gold hover:text-white'
+            }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderFilters();
+      renderProjects();
+    }
+
+    function renderProjects() {
+      const grid = document.getElementById('projectsGrid');
+      const filtered = activeCategory === 'Todos'
+        ? PROJECTS
+        : PROJECTS.filter(p => p.category === activeCategory);
+
+      grid.innerHTML = filtered.map(p => `
+        <article class="group bg-panel border border-border hover:border-gold/70 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all hover:-translate-y-0.5 shadow-lg">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-11 h-11 rounded-xl bg-panel2 border border-border flex items-center justify-center text-2xl">
+                ${p.emoji}
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-panel2 border border-border text-gold">
+                ${p.status}
+              </span>
+            </div>
+
+            <div>
+              <h2 class="text-lg font-extrabold text-white group-hover:text-gold transition">${p.title}</h2>
+              <p class="text-xs sm:text-sm text-neutral-400 mt-1.5 leading-relaxed">
+                ${p.description}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              ${p.tags.map(t => `<span class="text-[11px] px-2 py-0.5 rounded-lg bg-bg border border-border text-neutral-300">${t}</span>`).join('')}
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 pt-2 border-t border-border">
+            <a href="${p.url}" target="_blank" rel="noopener noreferrer"
+               class="flex-1 text-center py-2.5 px-3 rounded-xl bg-gold text-bg text-xs font-extrabold hover:bg-goldDim transition">
+              Abrir proyecto ↗
+            </a>
+            <a href="${p.repo}" target="_blank" rel="noopener noreferrer"
+               class="py-2.5 px-3 rounded-xl bg-panel2 border border-border text-neutral-300 hover:border-gold hover:text-gold text-xs font-bold transition">
+              Código
+            </a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    renderFilters();
+    renderProjects();
+  </script>
+</body>
+</html>
