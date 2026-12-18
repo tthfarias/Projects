@@ -1,1 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de QR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-white flex items-center justify-center p-4">
+  <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-6 text-center space-y-4">
+    <h1 class="text-xl font-black text-amber-400">Generador de QR</h1>
+    <input id="urlInput" type="url" placeholder="https://tu-link.github.io/..."
+      class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+    <button onclick="generarQR()" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold hover:bg-amber-400">
+      Generar QR
+    </button>
+    <div id="qrcode" class="flex justify-center bg-white p-4 rounded-xl hidden"></div>
+    <button id="downloadBtn" onclick="descargarQR()" class="hidden w-full py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold hover:bg-slate-700">
+      Descargar PNG
+    </button>
+  </div>
 
+  <script>
+    let qr;
+    function generarQR() {
+      const url = document.getElementById('urlInput').value.trim();
+      if (!url) return;
+      const box = document.getElementById('qrcode');
+      box.innerHTML = '';
+      box.classList.remove('hidden');
+      qr = new QRCode(box, { text: url, width: 200, height: 200 });
+      document.getElementById('downloadBtn').classList.remove('hidden');
+    }
+
+    function descargarQR() {
+      const img = document.querySelector('#qrcode img') || document.querySelector('#qrcode canvas');
+      if (!img) return;
+      const a = document.createElement('a');
+      a.href = img.tagName === 'CANVAS' ? img.toDataURL('image/png') : img.src;
+      a.download = 'mi-qr.png';
+      a.click();
+    }
+  </script>
+</body>
+</html>
