@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nueve Tallado</title>
+  <title>Il Gioco del Nove — Mesa Clásica</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script>
@@ -18,12 +18,11 @@
             mono: ['JetBrains Mono', 'monospace']
           },
           colors: {
-            bg: '#0D1117',
-            panel: '#161B22',
-            slate: '#2C4C5C',
-            muted: '#8B949E',
-            light: '#B8BFC1',
-            accent: '#F3E308'
+            orangeBtn: '#f37f16',
+            orangeBtnHover: '#ff9429',
+            woodDark: '#2c1507',
+            woodMid: '#4c2610',
+            feltTeal: '#1f5b58'
           }
         }
       }
@@ -31,193 +30,267 @@
   </script>
   <style>
     * { box-sizing: border-box; }
-    body { background-color: #0D1117; color: #E6EDF3; font-family: 'Inter', sans-serif; overflow-x: hidden; }
-    .table-felt {
-      background: radial-gradient(circle at center, #1b3a47 0%, #10242c 68%, #0b181e 100%);
-      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55), 0 18px 40px rgba(0, 0, 0, 0.55);
+    body {
+      background-color: #241106;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
     }
+
+    /* Textura de mesa de madera con vetas horizontales */
+    .wood-table {
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.14) 0px,
+          rgba(0, 0, 0, 0.14) 2px,
+          transparent 2px,
+          transparent 14px
+        ),
+        repeating-linear-gradient(
+          180deg,
+          #5c2f14 0px,
+          #4a240e 42px,
+          #3b1c0a 44px,
+          #522810 88px,
+          #3e1e0b 90px
+        );
+      box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Botones naranjas estilo arcade/clásico */
+    .btn-orange {
+      background: linear-gradient(180deg, #ff962b 0%, #ef730e 100%);
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 3px 0 #a84900, 0 5px 12px rgba(0, 0, 0, 0.4);
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .btn-orange:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-orange:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #a84900;
+    }
+    .btn-orange:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Cartas blancas */
     .playing-card {
-      background: #f8f5ec;
-      color: #161B22;
-      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45);
-      animation: popIn 0.25s ease-out;
+      background: linear-gradient(180deg, #ffffff 0%, #f4f1ea 100%);
+      color: #1c1917;
+      border: 2px solid #e7e2d6;
+      border-radius: 10px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      animation: popCard 0.25s ease-out;
     }
+
+    /* Dorso de carta verde petróleo con diseño ornamental */
     .card-back {
-      background: repeating-linear-gradient(45deg, #1f3642, #1f3642 5px, #2C4C5C 5px, #2C4C5C 10px);
-      border: 2px solid #F3E308;
-      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45);
+      background-color: #1b4d4b;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 6px 6px;
+      border: 3px solid #f7f4ec;
+      border-radius: 10px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      position: relative;
     }
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.82) translateY(-8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+    .card-back::before {
+      content: '✦';
+      position: absolute;
+      inset: 5px;
+      border: 1.5px solid rgba(247, 244, 236, 0.7);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: rgba(247, 244, 236, 0.9);
     }
-    .active-seat {
-      box-shadow: 0 0 0 2px #F3E308, 0 0 20px rgba(243, 227, 8, 0.35);
+
+    /* Mazo en 3D */
+    .deck-stack {
+      box-shadow:
+        2px 2px 0 #e9e4d8,
+        4px 4px 0 #d5cfc0,
+        6px 6px 0 #e9e4d8,
+        8px 8px 0 #c9c2b2,
+        12px 14px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Placa naranja del jugador */
+    .player-pill {
+      background: linear-gradient(90deg, #ef730e 0%, #ff9b36 100%);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .active-glow {
+      box-shadow: 0 0 0 3px #f3e308, 0 0 22px rgba(243, 227, 8, 0.55);
+    }
+
+    @keyframes popCard {
+      from { opacity: 0; transform: translateY(-10px) scale(0.9); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-accent selection:text-bg">
-
-  <!-- HEADER -->
-  <header class="sticky top-0 z-20 bg-bg/90 backdrop-blur-md border-b border-slate/50 px-4 py-3">
-    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-panel border border-slate text-accent flex items-center justify-center font-mono font-black text-base">
-          9
-        </div>
-        <div>
-          <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white leading-tight">
-            Juego del <span class="text-accent font-mono">Nueve</span>
-          </h1>
-          <p class="text-[11px] text-muted">Online P2P · Máx. 3 cartas · Pozo dinámico</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <button id="roomBadge" onclick="copyRoomCode()" title="Tocá para copiar el link de invitación" class="hidden px-3 py-1.5 rounded-xl bg-panel border border-accent/60 text-xs font-mono text-accent hover:bg-accent hover:text-bg transition">
-          🔗 Sala: <span id="roomCodeText" class="font-bold">----</span>
-        </button>
-        <button onclick="toggleRules(true)" class="px-3 py-1.5 rounded-xl bg-panel border border-slate text-light hover:border-accent hover:text-accent text-xs font-mono font-bold transition">
-          Reglas
-        </button>
-      </div>
-    </div>
-  </header>
+<body class="min-h-screen flex flex-col">
 
   <!-- PANTALLA DE LOBBY -->
-  <section id="lobbyScreen" class="flex-1 flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-panel border border-slate rounded-2xl p-6 shadow-2xl space-y-5">
+  <section id="lobbyScreen" class="wood-table flex-1 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-black/55 backdrop-blur-md border-2 border-orangeBtn/60 rounded-2xl p-6 shadow-2xl space-y-5">
       <div class="text-center space-y-1">
-        <div class="text-3xl">🃏</div>
-        <h2 class="text-xl font-black text-white">Mesa Online</h2>
-        <p class="text-xs text-muted">Creá una mesa o unite con el código o link de un amigo.</p>
+        <div class="text-4xl">🃏</div>
+        <h1 class="text-2xl font-black tracking-tight text-white">Juego del <span class="text-orangeBtn">Nueve</span></h1>
+        <p class="text-xs text-amber-100/80">Mesa clásica online (PeerJS) · Máx. 3 cartas · Pozo dinámico</p>
       </div>
 
       <div class="space-y-3">
         <div>
-          <label class="block text-[11px] font-mono uppercase text-muted mb-1">Tu nombre</label>
+          <label class="block text-[11px] font-mono uppercase text-amber-200/80 mb-1">Tu nombre</label>
           <input id="playerNameInput" type="text" maxlength="14" placeholder="Ej: Lucas"
-            class="w-full bg-bg border border-slate rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent" />
+            class="w-full bg-black/50 border border-amber-200/30 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orangeBtn" />
         </div>
 
-        <button onclick="createRoom()" class="w-full py-3 rounded-xl bg-accent text-bg text-sm font-extrabold hover:bg-white transition active:scale-95">
+        <button onclick="createRoom()" class="btn-orange w-full py-3 rounded-xl text-sm font-extrabold uppercase tracking-wide">
           🎩 Crear mesa (sos Banca inicial)
         </button>
 
-        <div class="flex items-center gap-3 text-[11px] font-mono text-muted">
-          <span class="flex-1 h-px bg-slate/60"></span>
+        <div class="flex items-center gap-3 text-[11px] font-mono text-amber-200/60">
+          <span class="flex-1 h-px bg-amber-200/25"></span>
           <span>O UNITE</span>
-          <span class="flex-1 h-px bg-slate/60"></span>
+          <span class="flex-1 h-px bg-amber-200/25"></span>
         </div>
 
         <div class="flex gap-2">
           <input id="joinCodeInput" type="text" maxlength="4" placeholder="Código (ej: 4821)"
-            class="flex-1 bg-bg border border-slate rounded-xl px-3.5 py-2.5 text-sm font-mono text-accent uppercase tracking-widest focus:outline-none focus:border-accent" />
-          <button onclick="joinRoom()" class="px-5 py-2.5 rounded-xl bg-slate text-white hover:bg-accent hover:text-bg text-sm font-extrabold transition active:scale-95">
+            class="flex-1 bg-black/50 border border-amber-200/30 rounded-xl px-3.5 py-2.5 text-sm font-mono text-yellow-300 uppercase tracking-widest focus:outline-none focus:border-orangeBtn" />
+          <button onclick="joinRoom()" class="btn-orange px-5 py-2.5 rounded-xl text-sm font-extrabold uppercase">
             Entrar
           </button>
         </div>
       </div>
 
-      <p id="lobbyStatus" class="text-center text-xs font-mono text-muted min-h-[18px]"></p>
+      <p id="lobbyStatus" class="text-center text-xs font-mono text-amber-100/90 min-h-[18px]"></p>
     </div>
   </section>
 
-  <!-- PANTALLA DE JUEGO -->
-  <main id="gameScreen" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 flex-col items-center gap-4">
+  <!-- PANTALLA DE JUEGO (ESTILO MESA DE MADERA) -->
+  <main id="gameScreen" class="wood-table hidden flex-1 relative min-h-screen w-full p-2.5 sm:p-4 select-none">
+    <div class="max-w-6xl mx-auto h-full min-h-[94vh] flex flex-col justify-between relative">
 
-    <!-- MESA CUADRADA -->
-    <div class="table-felt relative w-full max-w-[780px] min-h-[540px] sm:min-h-[600px] border-4 border-slate rounded-3xl p-3 sm:p-5 grid grid-rows-[auto_1fr_auto] grid-cols-[1fr_auto_1fr] gap-2 sm:gap-3">
+      <!-- BARRA SUPERIOR: Ajustes, Link de sala, Cartas de la Banca -->
+      <div class="flex items-start justify-between gap-2 z-10">
+        <!-- Izquierda superior -->
+        <div class="flex items-center gap-1.5">
+          <button onclick="toggleRules(true)" title="Reglas" class="w-9 h-9 rounded-lg bg-black/45 border border-white/20 hover:bg-black/65 flex items-center justify-center text-lg">
+            ⚙️
+          </button>
+          <button id="roomBadge" onclick="copyRoomCode()" class="btn-orange px-2.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-extrabold leading-tight uppercase">
+            🔗 Sala<br><span id="roomCodeText" class="font-mono text-yellow-100">----</span>
+          </button>
+        </div>
 
-      <!-- ARRIBA: BANCA ACTUAL -->
-      <div class="col-span-3 flex flex-col items-center">
-        <div id="seat-dealer" class="bg-panel/90 border border-slate rounded-2xl px-3 py-2 flex flex-col items-center gap-1.5 min-w-[220px] sm:min-w-[280px] transition">
-          <div class="flex items-center gap-2 text-xs">
-            <span id="name-dealer" class="font-extrabold text-white">🎩 Banca</span>
-            <span id="score-dealer" class="px-2 py-0.5 rounded-full bg-bg border border-slate font-mono font-bold text-light text-[10px]">?</span>
+        <!-- Cartas de la Banca (Arriba centro) -->
+        <div class="flex flex-col items-center">
+          <div id="hand-dealer" class="flex items-center justify-center gap-1.5 sm:gap-2.5 min-h-[92px] sm:min-h-[126px]"></div>
+          <div id="status-dealer" class="text-[11px] font-mono font-bold text-yellow-300 drop-shadow mt-1 h-4 text-center"></div>
+        </div>
+
+        <!-- Placa y puntaje de la Banca (Arriba derecha) -->
+        <div class="flex items-center gap-2">
+          <div class="flex flex-col items-end">
+            <div class="player-pill px-3 py-1 rounded-full text-xs font-extrabold text-white truncate max-w-[110px] sm:max-w-[140px]">
+              <span id="name-dealer">Banca</span>
+            </div>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="text-[10px] font-mono text-amber-100/80 uppercase">Pts</span>
+              <span id="score-dealer" class="text-2xl sm:text-4xl font-black text-white leading-none drop-shadow">?</span>
+            </div>
           </div>
-          <div id="hand-dealer" class="flex items-center justify-center gap-1 min-h-[70px] sm:min-h-[80px]"></div>
-          <div id="status-dealer" class="text-[10px] font-mono text-muted h-3.5 text-center"></div>
+          <div id="avatar-dealer" class="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-red-600 border-2 border-orangeBtn flex items-center justify-center text-2xl sm:text-3xl shadow-lg">
+            🎩
+          </div>
         </div>
       </div>
 
-      <!-- IZQUIERDA: JUGADOR 2 -->
-      <div class="flex items-center justify-start">
-        <div id="seat-1" class="bg-panel/90 border border-slate rounded-2xl p-2 sm:p-2.5 flex flex-col items-center gap-1.5 w-[135px] sm:w-[175px] transition opacity-40">
-          <div class="w-full flex items-center justify-between text-[11px]">
-            <span id="name-1" class="font-extrabold text-white truncate">Libre</span>
-            <span id="score-1" class="px-1.5 py-0.5 rounded-full bg-bg border border-slate font-mono font-bold text-light text-[10px]">-</span>
+      <!-- ZONA CENTRAL: Panel izq (acciones naranjas) | Otros jugadores & Pozo | Mazo 3D -->
+      <div class="flex-1 grid grid-cols-[120px_1fr_92px] sm:grid-cols-[165px_1fr_130px] items-center gap-2 my-2">
+
+        <!-- COLUMNA IZQUIERDA: Log + Botones naranjas de acción -->
+        <div class="flex flex-col gap-2.5 self-stretch justify-between py-2">
+          <!-- Caja de estado/log oscura translúcida -->
+          <div class="bg-black/45 border border-white/10 rounded-lg p-2 text-[10px] sm:text-xs leading-snug text-amber-50/90 min-h-[78px] max-h-[140px] overflow-y-auto">
+            <div class="text-[9px] font-mono uppercase text-orangeBtn font-bold mb-0.5">Mesa · Pozo <span id="potSmall">500</span></div>
+            <div id="centerBanner">Esperando jugadores...</div>
           </div>
-          <div class="text-[10px] font-mono text-accent">💰 <span id="bal-1">-</span></div>
-          <div id="hand-1" class="flex flex-wrap items-center justify-center gap-1 min-h-[68px]"></div>
-          <div id="bet-1" class="h-5 text-[10px] font-mono text-accent"></div>
-          <div id="status-1" class="text-[10px] font-mono text-muted h-3.5 text-center"></div>
+
+          <!-- Botonera vertical naranja -->
+          <div id="controlsBar" class="flex flex-col gap-2"></div>
+        </div>
+
+        <!-- CENTRO: Pozo grande + otros jugadores -->
+        <div class="flex flex-col items-center justify-center gap-3 px-1">
+          <!-- Pozo central -->
+          <div class="bg-black/40 border border-yellow-400/50 rounded-2xl px-4 py-1.5 text-center shadow-lg">
+            <div class="text-[9px] font-mono uppercase tracking-widest text-amber-200/80">Pozo acumulado</div>
+            <div id="potDisplay" class="text-xl sm:text-2xl font-mono font-black text-yellow-300 leading-tight">500</div>
+          </div>
+
+          <!-- Asientos secundarios (otros jugadores) -->
+          <div id="otherPlayersRow" class="flex flex-wrap items-center justify-center gap-3 w-full"></div>
+        </div>
+
+        <!-- COLUMNA DERECHA: Mazo apilado en 3D -->
+        <div class="flex flex-col items-center justify-center">
+          <div class="relative deck-stack card-back w-[58px] h-[84px] sm:w-[76px] sm:h-[112px]"></div>
+          <div class="mt-2.5 px-2.5 py-0.5 rounded-full bg-black/50 text-[10px] font-mono font-bold text-amber-100">
+            <span id="deckCount">40</span> cartas
+          </div>
         </div>
       </div>
 
-      <!-- CENTRO: MAZO, POZO Y MENSAJE -->
-      <div class="flex flex-col items-center justify-center gap-2.5 px-1">
-        <div class="px-3.5 py-1.5 rounded-xl bg-bg/90 border border-accent/70 text-center shadow-lg">
-          <div class="text-[9px] font-mono uppercase text-muted tracking-wider">Pozo acumulado</div>
-          <div id="potDisplay" class="text-base sm:text-lg font-mono font-black text-accent">500</div>
+      <!-- BARRA INFERIOR: Tus cartas (centro) + Tu placa y fichas (derecha) -->
+      <div class="flex items-end justify-between gap-2 z-10">
+        <div class="w-[70px] sm:w-[140px] hidden sm:block">
+          <div id="myBetLabel" class="text-xs font-mono font-bold text-yellow-300 drop-shadow"></div>
         </div>
 
-        <div class="relative w-[50px] h-[72px] sm:w-[60px] sm:h-[84px] select-none">
-          <div class="card-back absolute inset-0 rounded-lg translate-x-1 translate-y-1 opacity-70"></div>
-          <div class="card-back absolute inset-0 rounded-lg flex flex-col items-center justify-center">
-            <span class="text-accent font-mono font-black text-base">IX</span>
-            <span id="deckCount" class="text-[9px] font-mono text-light">40</span>
+        <!-- Tus cartas (Abajo centro) -->
+        <div class="flex flex-col items-center flex-1">
+          <div id="myStatusText" class="text-[11px] font-mono font-bold text-yellow-300 drop-shadow mb-1 h-4"></div>
+          <div id="myHand" class="flex items-center justify-center gap-1.5 sm:gap-3 min-h-[96px] sm:min-h-[132px]"></div>
+        </div>
+
+        <!-- Tu placa, puntaje y avatar (Abajo derecha) -->
+        <div class="flex items-center gap-2">
+          <div class="flex flex-col items-end">
+            <div class="flex items-center gap-2 mb-1">
+              <span id="myBalanceText" class="text-[11px] font-mono font-bold text-yellow-300 drop-shadow">💰 1000</span>
+              <span id="myScoreText" class="text-2xl sm:text-4xl font-black text-white leading-none drop-shadow">-</span>
+            </div>
+            <div id="myPill" class="player-pill px-3 py-1 rounded-full text-xs font-extrabold text-white truncate max-w-[110px] sm:max-w-[140px]">
+              Vos
+            </div>
           </div>
-        </div>
-
-        <div id="centerBanner" class="text-center text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-xl bg-bg/85 border border-slate/80 text-light max-w-[200px] sm:max-w-[250px]">
-          Esperando jugadores...
-        </div>
-      </div>
-
-      <!-- DERECHA: JUGADOR 3 -->
-      <div class="flex items-center justify-end">
-        <div id="seat-2" class="bg-panel/90 border border-slate rounded-2xl p-2 sm:p-2.5 flex flex-col items-center gap-1.5 w-[135px] sm:w-[175px] transition opacity-40">
-          <div class="w-full flex items-center justify-between text-[11px]">
-            <span id="name-2" class="font-extrabold text-white truncate">Libre</span>
-            <span id="score-2" class="px-1.5 py-0.5 rounded-full bg-bg border border-slate font-mono font-bold text-light text-[10px]">-</span>
+          <div id="myAvatar" class="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-sky-500 border-2 border-white flex items-center justify-center text-2xl sm:text-3xl shadow-lg">
+            🧑
           </div>
-          <div class="text-[10px] font-mono text-accent">💰 <span id="bal-2">-</span></div>
-          <div id="hand-2" class="flex flex-wrap items-center justify-center gap-1 min-h-[68px]"></div>
-          <div id="bet-2" class="h-5 text-[10px] font-mono text-accent"></div>
-          <div id="status-2" class="text-[10px] font-mono text-muted h-3.5 text-center"></div>
-        </div>
-      </div>
-
-      <!-- ABAJO: JUGADOR 1 -->
-      <div class="col-span-3 flex flex-col items-center">
-        <div id="seat-0" class="bg-panel/90 border border-slate rounded-2xl px-3.5 py-2.5 flex flex-col items-center gap-1.5 min-w-[240px] sm:min-w-[300px] transition opacity-40">
-          <div class="w-full flex items-center justify-between gap-3 text-xs">
-            <span id="name-0" class="font-extrabold text-white">Esperando...</span>
-            <span class="text-[11px] font-mono text-accent">💰 <span id="bal-0">-</span></span>
-            <span id="score-0" class="px-2 py-0.5 rounded-full bg-bg border border-slate font-mono font-bold text-accent text-[10px]">-</span>
-          </div>
-          <div id="hand-0" class="flex items-center justify-center gap-1.5 min-h-[76px] sm:min-h-[86px]"></div>
-          <div id="bet-0" class="h-5 text-[11px] font-mono text-accent"></div>
-          <div id="status-0" class="text-[10px] font-mono text-muted h-3.5"></div>
         </div>
       </div>
 
     </div>
-
-    <!-- CONTROLES DINÁMICOS -->
-    <section id="controlsBar" class="w-full max-w-[780px] bg-panel border border-slate/70 rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm">
-      <span class="text-muted font-mono">Esperando acción...</span>
-    </section>
   </main>
 
-  <!-- MODAL DE AVISO (HAY LUGAR / NO HAY LUGAR) -->
+  <!-- MODAL DE AVISO (HAY LUGAR / NO HAY LUGAR / CAMBIO DE BANCA / FIN DE RONDA) -->
   <div id="noticeModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
-    <div class="bg-panel border-2 border-accent rounded-2xl w-full max-w-sm p-5 shadow-2xl text-center space-y-4">
+    <div class="bg-[#2a1508] border-2 border-orangeBtn rounded-2xl w-full max-w-sm p-5 shadow-2xl text-center space-y-4">
       <div id="noticeIcon" class="text-4xl">📢</div>
-      <h3 id="noticeTitle" class="text-lg font-black text-accent">Aviso</h3>
-      <p id="noticeText" class="text-sm text-light leading-relaxed"></p>
-      <button onclick="closeNotice()" class="w-full py-2.5 rounded-xl bg-accent text-bg text-xs font-extrabold hover:bg-white transition">
+      <h3 id="noticeTitle" class="text-xl font-black text-yellow-300">Aviso</h3>
+      <p id="noticeText" class="text-sm text-amber-50 leading-relaxed whitespace-pre-line"></p>
+      <button onclick="closeNotice()" class="btn-orange w-full py-2.5 rounded-xl text-xs font-extrabold uppercase">
         Aceptar
       </button>
     </div>
@@ -225,20 +298,20 @@
 
   <!-- MODAL DE REGLAS -->
   <div id="rulesModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-panel border border-slate rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4">
+    <div class="bg-[#2a1508] border-2 border-orangeBtn/70 rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-extrabold text-white">📜 Reglas del Juego del Nueve</h2>
-        <button onclick="toggleRules(false)" class="w-8 h-8 rounded-full bg-bg text-muted hover:text-white">✕</button>
+        <button onclick="toggleRules(false)" class="w-8 h-8 rounded-full bg-black/40 text-amber-100 hover:text-white">✕</button>
       </div>
-      <ul class="text-xs sm:text-sm text-light space-y-2 list-disc pl-4 leading-relaxed">
-        <li><b class="text-white">Objetivo:</b> Conseguir <b class="text-accent">9</b> (o lo más cerca posible) sumando tus cartas y restando las decenas.</li>
-        <li><b class="text-white">Valores:</b> Del As (1) al 7 valen su número. <b class="text-accent">Reina = 1</b>, <b class="text-accent">Caballo = 2</b>, <b class="text-accent">Rey = 3</b>.</li>
+      <ul class="text-xs sm:text-sm text-amber-50/90 space-y-2 list-disc pl-4 leading-relaxed">
+        <li><b class="text-white">Objetivo:</b> Conseguir <b class="text-yellow-300">9</b> (o lo más cerca posible) sumando tus cartas y restando las decenas.</li>
+        <li><b class="text-white">Valores:</b> Del As (1) al 7 valen su número. <b class="text-yellow-300">10 (Reina) = 1</b>, <b class="text-yellow-300">11 (Caballo) = 2</b>, <b class="text-yellow-300">12 (Rey) = 3</b>.</li>
         <li><b class="text-white">Reparto y apuesta:</b> Todos reciben la <b class="text-white">1.ª carta</b>, luego apuestan y después reciben obligatoriamente la <b class="text-white">2.ª carta</b>.</li>
-        <li><b class="text-white">Apuesta y pozo:</b> El Banca define el pozo. Podés apostar menor al pozo (editable de a 50), igual al pozo o <b class="text-accent">«Como llegue»</b> (jugás por el pozo acumulado).</li>
+        <li><b class="text-white">Apuesta y pozo:</b> El Banca define el pozo. Podés apostar menor al pozo (editable de a 50), igual al pozo o <b class="text-yellow-300">«Como llegue»</b>.</li>
         <li><b class="text-white">Máximo 3 cartas:</b> Con 2 cartas en mano, cada uno puede pedir solo <b class="text-white">1 carta más</b> (3 en total).</li>
-        <li><b class="text-white">9 con dos cartas:</b> Si el <b class="text-white">Banca</b> saca 9 con 2 cartas, <b class="text-red-400">no hay lugar</b> y todos los demás pierden. Si no saca 9, <b class="text-accent">hay lugar</b>; y si un jugador saca 9 con 2 cartas, pasa a ser el nuevo Banca en la próxima ronda.</li>
+        <li><b class="text-white">9 con dos cartas:</b> Si el <b class="text-white">Banca</b> saca 9 con 2 cartas, <b class="text-red-400">no hay lugar</b> y todos pierden. Si no saca 9, <b class="text-yellow-300">hay lugar</b>; y si un jugador saca 9 con 2 cartas, toma la Banca en la próxima ronda.</li>
       </ul>
-      <button onclick="toggleRules(false)" class="w-full py-2.5 rounded-xl bg-accent text-bg text-xs font-extrabold hover:bg-white transition">
+      <button onclick="toggleRules(false)" class="btn-orange w-full py-2.5 rounded-xl text-xs font-extrabold uppercase">
         ¡Entendido!
       </button>
     </div>
@@ -247,10 +320,10 @@
   <script>
     const PEER_PREFIX = 'nueve-gioco-v1-';
     const SUITS = [
-      { id: 'copas', name: 'Copas', icon: '🏆', color: '#c0392b' },
-      { id: 'oros', name: 'Oros', icon: '🪙', color: '#d48900' },
-      { id: 'espadas', name: 'Espadas', icon: '⚔️', color: '#1f3a52' },
-      { id: 'bastos', name: 'Bastos', icon: '🪵', color: '#2e6b3e' }
+      { id: 'copas', name: 'Copas', icon: '🏆', color: '#b91c1c' },
+      { id: 'oros', name: 'Oros', icon: '🪙', color: '#ca8a04' },
+      { id: 'espadas', name: 'Espadas', icon: '⚔️', color: '#1e3a8a' },
+      { id: 'bastos', name: 'Bastos', icon: '🪵', color: '#166534' }
     ];
     const RANKS = [
       { label: 'As', short: '1', value: 1 },
@@ -260,9 +333,9 @@
       { label: '5', short: '5', value: 5 },
       { label: '6', short: '6', value: 6 },
       { label: '7', short: '7', value: 7 },
-      { label: 'Reina', short: 'Q', value: 1 },
-      { label: 'Caballo', short: 'C', value: 2 },
-      { label: 'Rey', short: 'R', value: 3 }
+      { label: '10', short: '10', value: 1 },
+      { label: '11', short: '11', value: 2 },
+      { label: '12', short: '12', value: 3 }
     ];
 
     let peer = null;
@@ -274,7 +347,7 @@
     let clientConns = {};
 
     let state = {
-      phase: 'lobby', // lobby | betting | playing | dealer | ended
+      phase: 'lobby',
       banner: 'Esperando jugadores...',
       deckCount: 40,
       pot: 500,
@@ -322,7 +395,6 @@
       const g = document.getElementById('gameScreen');
       g.classList.remove('hidden');
       g.classList.add('flex');
-      document.getElementById('roomBadge').classList.remove('hidden');
       document.getElementById('roomCodeText').textContent = roomCode;
     }
 
@@ -337,8 +409,8 @@
       }
       const badge = document.getElementById('roomCodeText');
       const prev = badge.textContent;
-      badge.textContent = '¡Link copiado!';
-      setTimeout(() => { badge.textContent = prev; }, 1500);
+      badge.textContent = 'COPIADO';
+      setTimeout(() => { badge.textContent = prev; }, 1400);
     }
 
     function triggerNotice(icon, title, text) {
@@ -363,8 +435,8 @@
       peer.on('open', (id) => {
         myId = id;
         state.bankerId = id;
-        state.dealer.name = myName + ' (Banca)';
-        state.banner = `Tocá "Sala: ${roomCode}" arriba para copiar el link e invitar.`;
+        state.dealer.name = myName;
+        state.banner = `Tocá "Sala ${roomCode}" para copiar el link e invitar.`;
         showGameScreen();
         renderAll();
       });
@@ -380,7 +452,7 @@
           state.players = state.players.filter(p => p.id !== conn.peer);
           if (state.bankerId === conn.peer) {
             state.bankerId = myId;
-            state.dealer.name = myName + ' (Banca)';
+            state.dealer.name = myName;
           }
           if (state.phase !== 'lobby' && state.players.length === 0) {
             state.phase = 'lobby';
@@ -409,14 +481,14 @@
           reveal: false,
           status: 'Listo'
         });
-        state.banner = `${msg.name} se sentó a la mesa.`;
+        state.banner = `${msg.name} entró a la mesa.`;
         broadcastState();
       } else if (msg.type === 'setPot') {
         if (conn.peer !== state.bankerId) return;
         if (state.phase === 'lobby' || state.phase === 'ended' || state.phase === 'betting') {
           const val = Math.max(50, parseInt(msg.amount, 10) || 500);
           state.pot = val;
-          state.banner = `El Banca ajustó el pozo a ${val}.`;
+          state.banner = `Pozo ajustado a ${val}.`;
           broadcastState();
         }
       } else if (msg.type === 'startRound') {
@@ -433,11 +505,11 @@
 
         if (msg.mode === 'llegue') {
           p.betMode = 'llegue';
-          p.bet = Math.max(10, state.pot);
+          p.bet = Math.max(50, state.pot);
           p.status = 'Como llegue';
         } else if (msg.mode === 'pot') {
           p.betMode = 'pot';
-          p.bet = Math.max(10, Math.min(state.pot, p.balance));
+          p.bet = Math.max(50, Math.min(state.pot, p.balance));
           p.status = `Pozo (${p.bet})`;
         } else {
           const raw = Math.max(50, parseInt(msg.amount, 10) || 50);
@@ -457,16 +529,16 @@
         const sc = calcScore(current.hand);
         if (sc === 9) {
           current.reveal = true;
-          current.status = '¡NUEVE (3 cartas)!';
+          current.status = '¡NUEVE!';
         } else {
-          current.status = `Máx. (3) · ${sc} pts`;
+          current.status = `3 cartas · ${sc} pts`;
         }
         nextTurn();
       } else if (msg.type === 'stand') {
         if (state.phase !== 'playing') return;
         const current = state.players[state.turnIndex];
         if (!current || current.id !== conn.peer) return;
-        current.status = 'Se plantó';
+        current.status = 'Plantado';
         nextTurn();
       }
     }
@@ -475,7 +547,7 @@
       if (isHost) {
         if (payload.type === 'setPot') {
           state.pot = Math.max(50, parseInt(payload.amount, 10) || 500);
-          state.banner = `El Banca ajustó el pozo a ${state.pot}.`;
+          state.banner = `Pozo ajustado a ${state.pot}.`;
           broadcastState();
         } else if (payload.type === 'startRound') hostStartRound();
         else if (payload.type === 'dealSecond') hostDealSecondCards();
@@ -516,8 +588,14 @@
       if (state.pendingNewBankerId) {
         const nb = state.players.find(p => p.id === state.pendingNewBankerId);
         if (nb) {
+          const prevBanker = state.dealer.name;
           state.bankerId = nb.id;
-          state.dealer.name = nb.name + ' (Banca)';
+          state.dealer.name = nb.name;
+          triggerNotice(
+            '👑',
+            '¡CAMBIO DE BANCA!',
+            `${nb.name} toma la Banca (antes: ${prevBanker}) por haber hecho 9 con dos cartas en la ronda anterior.`
+          );
         }
         state.pendingNewBankerId = null;
       }
@@ -525,7 +603,7 @@
       deck = createDeck();
       state.dealer.hand = [deck.pop()];
       state.dealer.reveal = false;
-      state.dealer.status = '1.ª carta repartida';
+      state.dealer.status = '1.ª carta';
 
       state.players.forEach(p => {
         if (p.balance < 50) p.balance = 1000;
@@ -538,7 +616,7 @@
 
       state.deckCount = deck.length;
       state.phase = 'betting';
-      state.banner = '1.ª carta repartida. Apuesten (de a 50, igual al pozo o "Como llegue") antes de la 2.ª.';
+      state.banner = 'Apuesten (de a 50, igual al pozo o "Como llegue") antes de la 2.ª carta.';
       broadcastState();
     }
 
@@ -552,33 +630,33 @@
       });
       state.deckCount = deck.length;
 
-      // Chequear si el Banca hizo 9 con dos cartas
       const dealerScore2 = calcScore(state.dealer.hand);
       if (dealerScore2 === 9) {
         state.dealer.reveal = true;
-        state.dealer.status = '¡NUEVE de 2! No hay lugar';
+        state.dealer.status = '¡9 de 2! No hay lugar';
         state.pendingNewBankerId = null;
 
+        const losersList = [];
         state.players.forEach(p => {
           p.reveal = true;
           const stake = p.betMode === 'llegue' ? state.pot : p.bet;
           p.balance -= stake;
           state.pot += stake;
-          p.status = `Pierde -${stake}`;
+          p.status = `Perdió -${stake}`;
+          losersList.push(`${p.name} (-${stake})`);
         });
 
         state.phase = 'ended';
-        state.banner = '🚫 ¡Banca hizo 9 con dos cartas! NO HAY LUGAR: todos los demás pierden.';
+        state.banner = `🚫 ¡${state.dealer.name} hizo 9 con 2 cartas! NO HAY LUGAR. Perdieron: ${losersList.join(', ')}.`;
         triggerNotice(
           '🚫',
-          '¡NO HAY LUGAR!',
-          'El Banca hizo 9 con las dos primeras cartas. Todos los demás jugadores pierden su apuesta y se suma al pozo.'
+          '¡NO HAY LUGAR! · 9 DE 2 CARTAS',
+          `La Banca (${state.dealer.name}) hizo 9 con las dos primeras cartas.\n\nPierden: ${losersList.join(', ')}. Todo se suma al pozo (${state.pot}).`
         );
         broadcastState();
         return;
       }
 
-      // Si el Banca NO hizo 9 con dos cartas, avisar que HAY LUGAR
       const naturalPlayers = state.players.filter(p => calcScore(p.hand) === 9);
       if (naturalPlayers.length > 0) {
         const winner = naturalPlayers[0];
@@ -590,13 +668,13 @@
         triggerNotice(
           '🌟',
           '¡HAY LUGAR!',
-          `El Banca no hizo 9 con dos cartas (${dealerScore2}). Además, ${winner.name} hizo 9 con dos cartas y pasa a ser el nuevo Banca en la próxima mano.`
+          `El Banca no hizo 9 con dos cartas (${dealerScore2}).\nAdemás, ${winner.name} hizo 9 con dos cartas y pasa a ser el nuevo Banca en la próxima mano.`
         );
       } else {
         triggerNotice(
           '✅',
           '¡HAY LUGAR!',
-          `El Banca no hizo 9 con dos cartas (${dealerScore2}). Sigue la mano: cada jugador puede pedir 1 carta más (máx. 3) o plantarse.`
+          `El Banca no hizo 9 con dos cartas (${dealerScore2}).\nSigue la mano: cada uno puede pedir 1 carta más (máx. 3) o plantarse.`
         );
       }
 
@@ -610,9 +688,9 @@
       if (state.turnIndex >= state.players.length) {
         state.phase = 'dealer';
         state.dealer.reveal = true;
-        state.banner = 'Turno del Banca: podés pedir 1 carta más (máx. 3) o cerrar.';
+        state.banner = 'Turno de la Banca.';
       } else {
-        state.banner = `Turno de ${state.players[state.turnIndex].name} (máx. 3 cartas).`;
+        state.banner = `Turno de ${state.players[state.turnIndex].name}.`;
       }
 
       broadcastState();
@@ -627,9 +705,9 @@
       if (state.turnIndex >= state.players.length) {
         state.phase = 'dealer';
         state.dealer.reveal = true;
-        state.banner = 'Turno del Banca: podés pedir 1 carta más (máx. 3) o cerrar y pagar.';
+        state.banner = 'Turno de la Banca.';
       } else {
-        state.banner = `Turno de ${state.players[state.turnIndex].name} (máx. 3 cartas).`;
+        state.banner = `Turno de ${state.players[state.turnIndex].name}.`;
       }
       broadcastState();
     }
@@ -647,6 +725,9 @@
       const dScore = calcScore(state.dealer.hand);
       state.dealer.status = dScore === 9 ? '¡NUEVE!' : `Cierra en ${dScore}`;
 
+      const winners = [];
+      const losers = [];
+
       state.players.forEach(p => {
         p.reveal = true;
         const pScore = calcScore(p.hand);
@@ -657,15 +738,28 @@
           p.balance += payout;
           state.pot = Math.max(0, state.pot - payout);
           p.status = `Ganó +${payout}`;
+          winners.push(`${p.name} (${pScore} pts, +${payout})`);
         } else {
           p.balance -= stake;
           state.pot += stake;
+          const reason = pScore === dScore ? 'empate' : `${pScore} pts`;
           p.status = pScore === dScore ? `Empate (-${stake})` : `Perdió (-${stake})`;
+          losers.push(`${p.name} (${reason}, -${stake})`);
         }
       });
 
+      const summaryParts = [];
+      if (winners.length) summaryParts.push(`🏆 Ganaron: ${winners.join(', ')}`);
+      if (losers.length) summaryParts.push(`❌ Perdieron: ${losers.join(', ')}`);
+      const summaryText = summaryParts.join(' | ');
+
       state.phase = 'ended';
-      state.banner = `Mano terminada. Banca cerró en ${dScore}. Pozo actual: ${state.pot}.`;
+      state.banner = `Ronda cerrada (Banca: ${dScore}). ${summaryText}. Pozo: ${state.pot}.`;
+      triggerNotice(
+        '🏁',
+        `Fin de ronda (Banca: ${dScore})`,
+        `🏆 Ganaron: ${winners.length ? winners.join(', ') : 'Ninguno'}\n❌ Perdieron: ${losers.length ? losers.join(', ') : 'Ninguno'}\n\nPozo actual: ${state.pot}`
+      );
       broadcastState();
     }
 
@@ -711,26 +805,37 @@
     }
 
     /* ================= RENDERIZADO ================= */
-    function renderCardHTML(card) {
+    function renderCardHTML(card, size = 'lg') {
+      const dims = size === 'sm'
+        ? 'w-[40px] h-[60px]'
+        : 'w-[60px] h-[90px] sm:w-[82px] sm:h-[122px]';
+
       if (!card) {
-        return `<div class="card-back w-[42px] h-[62px] sm:w-[50px] sm:h-[74px] rounded-lg flex items-center justify-center flex-none">
-          <span class="text-accent font-mono font-black text-xs">IX</span>
-        </div>`;
+        return `<div class="card-back ${dims} flex-none"></div>`;
       }
-      return `<div class="playing-card w-[42px] h-[62px] sm:w-[50px] sm:h-[74px] rounded-lg p-1 flex flex-col justify-between flex-none border border-black/15">
-        <div class="flex items-center justify-between leading-none">
-          <span class="font-black text-[10px] sm:text-[11px]" style="color:${card.suit.color}">${card.rank.short}</span>
-          <span class="text-[8px] font-mono text-neutral-500">${card.rank.value}</span>
+
+      const numCls = size === 'sm' ? 'text-[10px]' : 'text-xs sm:text-sm';
+      const iconCls = size === 'sm' ? 'text-base' : 'text-2xl sm:text-4xl';
+
+      return `
+        <div class="playing-card ${dims} p-1.5 flex flex-col justify-between flex-none">
+          <div class="flex items-start justify-between leading-none">
+            <span class="font-black ${numCls}" style="color:${card.suit.color}">${card.rank.short}</span>
+            ${size === 'lg' ? `<span class="text-[9px] font-mono text-stone-400">${card.rank.value}pt</span>` : ''}
+          </div>
+          <div class="text-center ${iconCls} leading-none">${card.suit.icon}</div>
+          <div class="flex items-end justify-end leading-none">
+            <span class="font-black ${numCls}" style="color:${card.suit.color}">${card.rank.short}</span>
+          </div>
         </div>
-        <div class="text-center text-base sm:text-lg leading-none">${card.suit.icon}</div>
-        <div class="text-[7px] font-bold text-center truncate" style="color:${card.suit.color}">${card.rank.label}</div>
-      </div>`;
+      `;
     }
 
     function renderAll() {
       document.getElementById('centerBanner').textContent = state.banner;
-      document.getElementById('deckCount').textContent = state.deckCount;
       document.getElementById('potDisplay').textContent = state.pot;
+      document.getElementById('potSmall').textContent = state.pot;
+      document.getElementById('deckCount').textContent = state.deckCount;
 
       if (state.notice && state.notice.id !== lastNoticeId) {
         lastNoticeId = state.notice.id;
@@ -742,53 +847,60 @@
         nm.classList.add('flex');
       }
 
-      document.getElementById('name-dealer').textContent = '🎩 ' + state.dealer.name;
+      // Banca (Arriba)
+      const banker = amIBanker();
+      document.getElementById('name-dealer').textContent = state.dealer.name;
       document.getElementById('status-dealer').textContent = state.dealer.status || '';
-      const dShow = state.dealer.reveal || amIBanker();
+      const dShow = state.dealer.reveal || banker;
       document.getElementById('hand-dealer').innerHTML = state.dealer.hand
-        .map((c, idx) => renderCardHTML((dShow || idx > 0) ? c : null)).join('');
-      const dScoreEl = document.getElementById('score-dealer');
-      if (state.dealer.hand.length && dShow) {
-        const sc = calcScore(state.dealer.hand);
-        dScoreEl.textContent = sc === 9 ? '9 ★' : String(sc);
+        .map((c, idx) => renderCardHTML((dShow || idx > 0) ? c : null, 'lg')).join('');
+      document.getElementById('score-dealer').textContent =
+        state.dealer.hand.length && dShow ? calcScore(state.dealer.hand) : (state.dealer.hand.length ? '?' : '0');
+      document.getElementById('avatar-dealer').classList.toggle('active-glow', state.phase === 'dealer');
+
+      // Tu mano principal (Abajo)
+      const me = state.players.find(p => p.id === myId);
+      if (me) {
+        document.getElementById('myPill').textContent = me.name;
+        document.getElementById('myBalanceText').textContent = `💰 ${me.balance}`;
+        document.getElementById('myScoreText').textContent = me.hand.length ? calcScore(me.hand) : '0';
+        document.getElementById('myStatusText').textContent = me.status || '';
+        const betTxt = me.betMode === 'llegue' ? 'Como llegue' : (me.betMode === 'pot' ? `Pozo (${me.bet})` : me.bet);
+        document.getElementById('myBetLabel').textContent = me.bet ? `Apuesta: ${betTxt}` : '';
+        document.getElementById('myHand').innerHTML = me.hand.map(c => renderCardHTML(c, 'lg')).join('');
+        const isMyTurn = state.phase === 'playing' && state.players[state.turnIndex]?.id === myId;
+        document.getElementById('myAvatar').classList.toggle('active-glow', isMyTurn);
       } else {
-        dScoreEl.textContent = state.dealer.hand.length ? '?' : '-';
+        document.getElementById('myPill').textContent = `${myName} (Banca)`;
+        document.getElementById('myBalanceText').textContent = `Pozo: ${state.pot}`;
+        document.getElementById('myScoreText').textContent = state.dealer.hand.length ? calcScore(state.dealer.hand) : '0';
+        document.getElementById('myStatusText').textContent = 'Sos la Banca de la mesa';
+        document.getElementById('myBetLabel').textContent = '';
+        document.getElementById('myHand').innerHTML = state.dealer.hand.map(c => renderCardHTML(c, 'lg')).join('');
+        document.getElementById('myAvatar').classList.toggle('active-glow', state.phase === 'dealer');
       }
-      document.getElementById('seat-dealer').classList.toggle('active-seat', state.phase === 'dealer');
 
-      for (let i = 0; i < 3; i++) {
-        const seat = document.getElementById(`seat-${i}`);
-        const p = state.players[i];
-        if (!p) {
-          seat.classList.add('opacity-40');
-          seat.classList.remove('active-seat');
-          document.getElementById(`name-${i}`).textContent = 'Libre';
-          document.getElementById(`bal-${i}`).textContent = '-';
-          document.getElementById(`score-${i}`).textContent = '-';
-          document.getElementById(`hand-${i}`).innerHTML = '';
-          document.getElementById(`bet-${i}`).textContent = '';
-          document.getElementById(`status-${i}`).textContent = '';
-          continue;
-        }
-        seat.classList.remove('opacity-40');
-        seat.classList.toggle('active-seat', state.phase === 'playing' && state.turnIndex === i);
-        const isBankerBadge = p.id === state.bankerId ? '🎩 ' : (p.id === myId ? '🧑 ' : '👤 ');
-        document.getElementById(`name-${i}`).textContent = isBankerBadge + p.name;
-        document.getElementById(`bal-${i}`).textContent = p.balance;
-        const betText = p.betMode === 'llegue' ? 'Como llegue' : (p.betMode === 'pot' ? `Pozo (${p.bet})` : p.bet);
-        document.getElementById(`bet-${i}`).textContent = p.bet ? `💰 ${betText}` : '';
-        document.getElementById(`status-${i}`).textContent = p.status || '';
-
-        const canSeeAll = p.reveal || p.id === myId;
-        document.getElementById(`hand-${i}`).innerHTML = p.hand
-          .map((c, idx) => renderCardHTML((canSeeAll || idx > 0) ? c : null)).join('');
-        const scEl = document.getElementById(`score-${i}`);
-        if (p.hand.length && canSeeAll) {
-          const sc = calcScore(p.hand);
-          scEl.textContent = sc === 9 ? '9 ★' : String(sc);
-        } else {
-          scEl.textContent = p.hand.length ? '?' : '-';
-        }
+      // Otros jugadores en el centro
+      const others = state.players.filter(p => p.id !== myId);
+      const row = document.getElementById('otherPlayersRow');
+      if (!others.length) {
+        row.innerHTML = '';
+      } else {
+        row.innerHTML = others.map(p => {
+          const idx = state.players.findIndex(x => x.id === p.id);
+          const isTurn = state.phase === 'playing' && state.turnIndex === idx;
+          const betTxt = p.betMode === 'llegue' ? 'Como llegue' : p.bet;
+          return `
+            <div class="bg-black/45 border ${isTurn ? 'border-yellow-400 active-glow' : 'border-white/20'} rounded-xl p-2 flex flex-col items-center gap-1 min-w-[115px]">
+              <div class="text-[11px] font-extrabold text-white truncate max-w-[105px]">${p.id === state.bankerId ? '🎩 ' : '👤 '}${p.name}</div>
+              <div class="flex gap-1 min-h-[60px] items-center">
+                ${p.hand.map((c, ci) => renderCardHTML((p.reveal || ci > 0) ? c : null, 'sm')).join('')}
+              </div>
+              <div class="text-[10px] font-mono text-yellow-300">💰 ${p.balance} · Ap: ${betTxt}</div>
+              <div class="text-[9px] font-mono text-amber-100/80 h-3">${p.status || ''}</div>
+            </div>
+          `;
+        }).join('');
       }
 
       renderControls();
@@ -826,91 +938,84 @@
         if (state.phase === 'lobby' || state.phase === 'ended') {
           const disabled = state.players.length === 0;
           bar.innerHTML = `
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs font-mono text-muted">Pozo:</span>
-              <input id="potInput" type="number" min="50" step="50" value="${state.pot}"
-                class="w-24 bg-bg border border-slate rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-accent focus:outline-none focus:border-accent" />
-              <button onclick="applyPotChange()" class="px-2.5 py-1.5 rounded-lg bg-bg border border-slate text-light hover:border-accent text-xs font-bold transition">
-                Fijar
-              </button>
+            <div class="flex flex-col gap-1 bg-black/40 p-2 rounded-lg border border-white/15">
+              <span class="text-[9px] font-mono uppercase text-amber-200">Pozo</span>
+              <div class="flex gap-1">
+                <input id="potInput" type="number" min="50" step="50" value="${state.pot}"
+                  class="w-full bg-black/60 border border-white/20 rounded px-1.5 py-1 text-xs font-mono font-bold text-yellow-300 focus:outline-none focus:border-orangeBtn" />
+                <button onclick="applyPotChange()" class="btn-orange px-2 py-1 rounded text-[10px] font-extrabold">OK</button>
+              </div>
             </div>
             <button onclick="sendAction({type:'startRound'})" ${disabled ? 'disabled' : ''}
-              class="px-5 py-2.5 rounded-xl bg-accent text-bg font-extrabold hover:bg-white disabled:opacity-40 transition">
-              Repartir 1.ª carta (${state.players.length}/3)
+              class="btn-orange w-full py-2.5 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold uppercase">
+              Repartir 1.ª<br>(${state.players.length}/3 jug.)
             </button>
           `;
         } else if (state.phase === 'betting') {
           bar.innerHTML = `
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs font-mono text-muted">Pozo:</span>
-              <input id="potInput" type="number" min="50" step="50" value="${state.pot}"
-                class="w-24 bg-bg border border-slate rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-accent focus:outline-none focus:border-accent" />
-              <button onclick="applyPotChange()" class="px-2.5 py-1.5 rounded-lg bg-bg border border-slate text-light hover:border-accent text-xs font-bold transition">
-                Fijar
-              </button>
+            <div class="flex flex-col gap-1 bg-black/40 p-2 rounded-lg border border-white/15">
+              <span class="text-[9px] font-mono uppercase text-amber-200">Pozo</span>
+              <div class="flex gap-1">
+                <input id="potInput" type="number" min="50" step="50" value="${state.pot}"
+                  class="w-full bg-black/60 border border-white/20 rounded px-1.5 py-1 text-xs font-mono font-bold text-yellow-300 focus:outline-none focus:border-orangeBtn" />
+                <button onclick="applyPotChange()" class="btn-orange px-2 py-1 rounded text-[10px] font-extrabold">OK</button>
+              </div>
             </div>
-            <button onclick="sendAction({type:'dealSecond'})" class="px-5 py-2.5 rounded-xl bg-accent text-bg font-extrabold hover:bg-white transition">
-              Repartir 2.ª carta
+            <button onclick="sendAction({type:'dealSecond'})" class="btn-orange w-full py-2.5 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold uppercase">
+              Repartir 2.ª
             </button>
           `;
         } else if (state.phase === 'dealer') {
           const canHit = state.dealer.hand.length < 3;
           bar.innerHTML = `
-            ${canHit ? `<button onclick="sendAction({type:'dealerHit'})" class="px-5 py-2.5 rounded-xl bg-accent text-bg font-extrabold hover:bg-white transition">
-              Pedir 3.ª carta (Banca)
+            ${canHit ? `<button onclick="sendAction({type:'dealerHit'})" class="btn-orange w-full py-2.5 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold uppercase">
+              Pedir 3.ª
             </button>` : ''}
-            <button onclick="sendAction({type:'resolveRound'})" class="px-5 py-2.5 rounded-xl bg-bg border border-slate text-white hover:border-accent hover:text-accent font-bold transition">
+            <button onclick="sendAction({type:'resolveRound'})" class="btn-orange w-full py-2.5 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold uppercase">
               Cerrar y pagar
             </button>
           `;
         } else {
-          bar.innerHTML = `<span class="text-muted font-mono">Esperando jugada de los jugadores...</span>`;
+          bar.innerHTML = `<div class="text-[10px] font-mono text-amber-100/70 text-center bg-black/30 rounded-lg p-2">Turno de<br>jugadores...</div>`;
         }
       } else {
         const me = state.players.find(p => p.id === myId);
         if (!me) {
-          bar.innerHTML = `<span class="text-muted font-mono">${state.banner}</span>`;
+          bar.innerHTML = '';
           return;
         }
         if (state.phase === 'betting') {
           const maxBet = Math.max(50, Math.min(state.pot, me.balance));
           const curBet = Math.min(Math.max(50, me.bet || 50), maxBet);
           bar.innerHTML = `
-            <div class="flex flex-wrap items-center justify-center gap-2">
-              <span class="font-mono text-muted text-xs">Apostar (de a 50):</span>
-              <div class="flex items-center gap-1">
-                <button onclick="adjustCustomBet(-50, ${maxBet})" class="px-2.5 py-1.5 rounded-lg bg-bg border border-slate text-white hover:border-accent font-mono font-bold text-xs">
-                  −50
-                </button>
+            <div class="flex flex-col gap-1 bg-black/40 p-2 rounded-lg border border-white/15">
+              <div class="flex gap-1">
+                <button onclick="adjustCustomBet(-50, ${maxBet})" class="btn-orange px-2 py-1 rounded text-xs font-black">−</button>
                 <input id="customBetInput" type="number" min="50" max="${maxBet}" step="50" value="${curBet}"
-                  class="w-20 bg-bg border border-slate rounded-lg px-2 py-1.5 text-center text-xs font-mono font-bold text-accent focus:outline-none focus:border-accent" />
-                <button onclick="adjustCustomBet(50, ${maxBet})" class="px-2.5 py-1.5 rounded-lg bg-bg border border-slate text-white hover:border-accent font-mono font-bold text-xs">
-                  +50
-                </button>
-                <button onclick="submitCustomBet(${maxBet})" class="px-3 py-1.5 rounded-lg bg-slate text-white hover:bg-accent hover:text-bg font-mono font-bold text-xs transition">
-                  Apostar
-                </button>
+                  class="w-full bg-black/60 border border-white/20 rounded text-center text-xs font-mono font-bold text-yellow-300" />
+                <button onclick="adjustCustomBet(50, ${maxBet})" class="btn-orange px-2 py-1 rounded text-xs font-black">+</button>
               </div>
-              <button onclick="sendToHost({type:'bet', mode:'pot'})" class="px-3 py-1.5 rounded-lg bg-bg border border-slate text-white hover:border-accent font-mono font-bold text-xs">
-                Igual al pozo (${state.pot})
-              </button>
-              <button onclick="sendToHost({type:'bet', mode:'llegue'})" class="px-3 py-1.5 rounded-lg bg-accent/15 border border-accent text-accent hover:bg-accent hover:text-bg font-mono font-bold text-xs">
-                Como llegue
-              </button>
+              <button onclick="submitCustomBet(${maxBet})" class="btn-orange w-full py-1.5 rounded text-[10px] font-extrabold uppercase">Apostar</button>
             </div>
+            <button onclick="sendToHost({type:'bet', mode:'pot'})" class="btn-orange w-full py-2.5 px-2 rounded-lg text-[11px] font-extrabold uppercase">
+              Al pozo (${state.pot})
+            </button>
+            <button onclick="sendToHost({type:'bet', mode:'llegue'})" class="btn-orange w-full py-2.5 px-2 rounded-lg text-[11px] font-extrabold uppercase">
+              Como llegue
+            </button>
           `;
         } else if (state.phase === 'playing' && state.players[state.turnIndex]?.id === myId) {
           const canHit = me.hand.length < 3;
           bar.innerHTML = `
-            ${canHit ? `<button onclick="sendToHost({type:'hit'})" class="px-5 py-2.5 rounded-xl bg-accent text-bg font-extrabold hover:bg-white transition">
-              Pedir 3.ª carta
+            ${canHit ? `<button onclick="sendToHost({type:'hit'})" class="btn-orange w-full py-2.5 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold uppercase">
+              Pedir 3.ª
             </button>` : ''}
-            <button onclick="sendToHost({type:'stand'})" class="px-5 py-2.5 rounded-xl bg-bg border border-slate text-white hover:border-accent hover:text-accent font-bold transition">
+            <button onclick="sendToHost({type:'stand'})" class="btn-orange w-full py-2.5 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold uppercase">
               Plantarse
             </button>
           `;
         } else {
-          bar.innerHTML = `<span class="text-muted font-mono">${state.banner}</span>`;
+          bar.innerHTML = `<div class="text-[10px] font-mono text-amber-100/70 text-center bg-black/30 rounded-lg p-2">Esperando<br>turno...</div>`;
         }
       }
     }
