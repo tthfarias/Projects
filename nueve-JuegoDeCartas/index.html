@@ -69,7 +69,7 @@
           <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white leading-tight">
             Juego del <span class="text-accent font-mono">Nueve</span>
           </h1>
-          <p class="text-[11px] text-muted">Online P2P (PeerJS) · Hasta 4 jugadores</p>
+          <p class="text-[11px] text-muted">Online P2P · Máx. 3 cartas · Pozo dinámico</p>
         </div>
       </div>
 
@@ -90,7 +90,7 @@
       <div class="text-center space-y-1">
         <div class="text-3xl">🃏</div>
         <h2 class="text-xl font-black text-white">Mesa Online</h2>
-        <p class="text-xs text-muted">Creá una mesa para ser la Banca o unite con el código o link de un amigo.</p>
+        <p class="text-xs text-muted">Creá una mesa o unite con el código o link de un amigo.</p>
       </div>
 
       <div class="space-y-3">
@@ -101,7 +101,7 @@
         </div>
 
         <button onclick="createRoom()" class="w-full py-3 rounded-xl bg-accent text-bg text-sm font-extrabold hover:bg-white transition active:scale-95">
-          🎩 Crear mesa (sos Crupier)
+          🎩 Crear mesa (sos Banca inicial)
         </button>
 
         <div class="flex items-center gap-3 text-[11px] font-mono text-muted">
@@ -129,15 +129,15 @@
     <!-- MESA CUADRADA -->
     <div class="table-felt relative w-full max-w-[780px] min-h-[540px] sm:min-h-[600px] border-4 border-slate rounded-3xl p-3 sm:p-5 grid grid-rows-[auto_1fr_auto] grid-cols-[1fr_auto_1fr] gap-2 sm:gap-3">
 
-      <!-- ARRIBA: CRUPIER (HOST) -->
+      <!-- ARRIBA: BANCA ACTUAL -->
       <div class="col-span-3 flex flex-col items-center">
-        <div id="seat-dealer" class="bg-panel/90 border border-slate rounded-2xl px-3 py-2 flex flex-col items-center gap-1.5 min-w-[200px] sm:min-w-[260px] transition">
+        <div id="seat-dealer" class="bg-panel/90 border border-slate rounded-2xl px-3 py-2 flex flex-col items-center gap-1.5 min-w-[220px] sm:min-w-[280px] transition">
           <div class="flex items-center gap-2 text-xs">
-            <span id="name-dealer" class="font-extrabold text-white">🎩 Crupier</span>
+            <span id="name-dealer" class="font-extrabold text-white">🎩 Banca</span>
             <span id="score-dealer" class="px-2 py-0.5 rounded-full bg-bg border border-slate font-mono font-bold text-light text-[10px]">?</span>
           </div>
           <div id="hand-dealer" class="flex items-center justify-center gap-1 min-h-[70px] sm:min-h-[80px]"></div>
-          <div id="status-dealer" class="text-[10px] font-mono text-muted h-3.5"></div>
+          <div id="status-dealer" class="text-[10px] font-mono text-muted h-3.5 text-center"></div>
         </div>
       </div>
 
@@ -155,9 +155,14 @@
         </div>
       </div>
 
-      <!-- CENTRO: MAZO Y MENSAJE -->
-      <div class="flex flex-col items-center justify-center gap-3 px-1">
-        <div class="relative w-[54px] h-[78px] sm:w-[64px] sm:h-[90px] select-none">
+      <!-- CENTRO: MAZO, POZO Y MENSAJE -->
+      <div class="flex flex-col items-center justify-center gap-2.5 px-1">
+        <div class="px-3.5 py-1.5 rounded-xl bg-bg/90 border border-accent/70 text-center shadow-lg">
+          <div class="text-[9px] font-mono uppercase text-muted tracking-wider">Pozo acumulado</div>
+          <div id="potDisplay" class="text-base sm:text-lg font-mono font-black text-accent">500</div>
+        </div>
+
+        <div class="relative w-[50px] h-[72px] sm:w-[60px] sm:h-[84px] select-none">
           <div class="card-back absolute inset-0 rounded-lg translate-x-1 translate-y-1 opacity-70"></div>
           <div class="card-back absolute inset-0 rounded-lg flex flex-col items-center justify-center">
             <span class="text-accent font-mono font-black text-base">IX</span>
@@ -165,7 +170,7 @@
           </div>
         </div>
 
-        <div id="centerBanner" class="text-center text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-xl bg-bg/85 border border-slate/80 text-light max-w-[190px] sm:max-w-[240px]">
+        <div id="centerBanner" class="text-center text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-xl bg-bg/85 border border-slate/80 text-light max-w-[200px] sm:max-w-[250px]">
           Esperando jugadores...
         </div>
       </div>
@@ -206,6 +211,18 @@
     </section>
   </main>
 
+  <!-- MODAL DE AVISO (HAY LUGAR / NO HAY LUGAR) -->
+  <div id="noticeModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+    <div class="bg-panel border-2 border-accent rounded-2xl w-full max-w-sm p-5 shadow-2xl text-center space-y-4">
+      <div id="noticeIcon" class="text-4xl">📢</div>
+      <h3 id="noticeTitle" class="text-lg font-black text-accent">Aviso</h3>
+      <p id="noticeText" class="text-sm text-light leading-relaxed"></p>
+      <button onclick="closeNotice()" class="w-full py-2.5 rounded-xl bg-accent text-bg text-xs font-extrabold hover:bg-white transition">
+        Aceptar
+      </button>
+    </div>
+  </div>
+
   <!-- MODAL DE REGLAS -->
   <div id="rulesModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-panel border border-slate rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4">
@@ -214,11 +231,12 @@
         <button onclick="toggleRules(false)" class="w-8 h-8 rounded-full bg-bg text-muted hover:text-white">✕</button>
       </div>
       <ul class="text-xs sm:text-sm text-light space-y-2 list-disc pl-4 leading-relaxed">
-        <li><b class="text-white">Objetivo:</b> Conseguir la puntuación más alta posible (<b class="text-accent">9</b>).</li>
-        <li><b class="text-white">Puntaje:</b> Sumás tus cartas y restás las decenas (ej: 17 → 7, 10 → 0).</li>
+        <li><b class="text-white">Objetivo:</b> Conseguir <b class="text-accent">9</b> (o lo más cerca posible) sumando tus cartas y restando las decenas.</li>
         <li><b class="text-white">Valores:</b> Del As (1) al 7 valen su número. <b class="text-accent">Reina = 1</b>, <b class="text-accent">Caballo = 2</b>, <b class="text-accent">Rey = 3</b>.</li>
-        <li><b class="text-white">Mano:</b> Recibís 1 carta y podés pedir hasta 4 más (máximo 5). Si sacás 9 se declara solo.</li>
-        <li><b class="text-white">Banca:</b> El crupier cobra en empate o si te supera; si le ganás, te paga tu apuesta.</li>
+        <li><b class="text-white">Reparto y apuesta:</b> Todos reciben la <b class="text-white">1.ª carta</b>, luego apuestan y después reciben obligatoriamente la <b class="text-white">2.ª carta</b>.</li>
+        <li><b class="text-white">Apuesta y pozo:</b> El Banca define el pozo. Podés apostar menor al pozo, igual al pozo o <b class="text-accent">«Como llegue»</b> (jugás por el pozo acumulado).</li>
+        <li><b class="text-white">Máximo 3 cartas:</b> Con 2 cartas en mano, cada uno puede pedir solo <b class="text-white">1 carta más</b> (3 en total).</li>
+        <li><b class="text-white">9 con dos cartas:</b> Si el <b class="text-white">Banca</b> saca 9 con 2 cartas, <b class="text-red-400">no hay lugar</b> y todos los demás pierden. Si un <b class="text-white">jugador</b> saca 9 con 2 cartas, <b class="text-accent">hay lugar</b> y pasa a ser el nuevo Banca en la siguiente ronda.</li>
       </ul>
       <button onclick="toggleRules(false)" class="w-full py-2.5 rounded-xl bg-accent text-bg text-xs font-extrabold hover:bg-white transition">
         ¡Entendido!
@@ -255,15 +273,21 @@
     let hostConn = null;
     let clientConns = {};
 
+    // Autoridad de estado en el Host de red; el rol de Banca (bankerId) puede rotar a cualquier jugador
     let state = {
-      phase: 'lobby',
+      phase: 'lobby', // lobby | betting | playing | dealer | ended
       banner: 'Esperando jugadores...',
       deckCount: 40,
+      pot: 500,
       turnIndex: -1,
-      dealer: { id: 'dealer', name: 'Crupier', hand: [], reveal: false, status: '' },
-      players: []
+      bankerId: null, // ID de quien hace de Banca actualmente
+      pendingNewBankerId: null,
+      notice: null,   // { id, icon, title, text }
+      dealer: { id: 'dealer', name: 'Banca', hand: [], reveal: false, status: '' },
+      players: []     // [{ id, name, balance, bet, betMode, hand, reveal, status }]
     };
     let deck = [];
+    let lastNoticeId = 0;
 
     function createDeck() {
       const d = [];
@@ -286,6 +310,10 @@
       return val || ('Jugador ' + Math.floor(Math.random() * 90 + 10));
     }
 
+    function amIBanker() {
+      return state.bankerId === myId;
+    }
+
     function setLobbyStatus(msg) {
       document.getElementById('lobbyStatus').textContent = msg;
     }
@@ -301,7 +329,6 @@
 
     function copyRoomCode() {
       const inviteUrl = `${window.location.origin}${window.location.pathname}?sala=${roomCode}`;
-
       if (navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(inviteUrl).catch(() => {
           prompt('Copiá este link para invitar a tu amigo:', inviteUrl);
@@ -309,14 +336,23 @@
       } else {
         prompt('Copiá este link para invitar a tu amigo:', inviteUrl);
       }
-
       const badge = document.getElementById('roomCodeText');
       const prev = badge.textContent;
       badge.textContent = '¡Link copiado!';
       setTimeout(() => { badge.textContent = prev; }, 1500);
     }
 
-    /* ================= CREAR SALA (HOST / CRUPIER) ================= */
+    function triggerNotice(icon, title, text) {
+      state.notice = { id: Date.now(), icon, title, text };
+    }
+
+    function closeNotice() {
+      const m = document.getElementById('noticeModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    /* ================= CREAR SALA (HOST) ================= */
     function createRoom() {
       myName = getMyName();
       isHost = true;
@@ -327,6 +363,7 @@
 
       peer.on('open', (id) => {
         myId = id;
+        state.bankerId = id;
         state.dealer.name = myName + ' (Banca)';
         state.banner = `Tocá "Sala: ${roomCode}" arriba para copiar el link e invitar.`;
         showGameScreen();
@@ -342,6 +379,10 @@
         conn.on('close', () => {
           delete clientConns[conn.peer];
           state.players = state.players.filter(p => p.id !== conn.peer);
+          if (state.bankerId === conn.peer) {
+            state.bankerId = myId;
+            state.dealer.name = myName + ' (Banca)';
+          }
           if (state.phase !== 'lobby' && state.players.length === 0) {
             state.phase = 'lobby';
             state.banner = 'Se desconectaron todos los jugadores.';
@@ -364,36 +405,63 @@
           name: String(msg.name).slice(0, 14),
           balance: 1000,
           bet: 100,
+          betMode: 'custom', // 'custom' | 'pot' | 'llegue'
           hand: [],
           reveal: false,
           status: 'Listo'
         });
         state.banner = `${msg.name} se sentó a la mesa.`;
         broadcastState();
+      } else if (msg.type === 'setPot') {
+        if (conn.peer !== state.bankerId) return;
+        if (state.phase === 'lobby' || state.phase === 'ended' || state.phase === 'betting') {
+          const val = Math.max(50, parseInt(msg.amount, 10) || 500);
+          state.pot = val;
+          state.banner = `El Banca ajustó el pozo a ${val}.`;
+          broadcastState();
+        }
+      } else if (msg.type === 'startRound') {
+        if (conn.peer === state.bankerId) hostStartRound();
+      } else if (msg.type === 'dealSecond') {
+        if (conn.peer === state.bankerId) hostDealSecondCards();
+      } else if (msg.type === 'dealerHit') {
+        if (conn.peer === state.bankerId) hostDealerHit();
+      } else if (msg.type === 'resolveRound') {
+        if (conn.peer === state.bankerId) hostResolveRound();
       } else if (msg.type === 'bet') {
         const p = state.players.find(x => x.id === conn.peer);
         if (!p || state.phase !== 'betting') return;
-        const val = Math.max(10, Math.min(parseInt(msg.amount, 10) || 100, p.balance));
-        p.bet = val;
-        p.status = `Apuesta ${val}`;
+
+        if (msg.mode === 'llegue') {
+          p.betMode = 'llegue';
+          p.bet = Math.max(10, state.pot);
+          p.status = 'Como llegue';
+        } else if (msg.mode === 'pot') {
+          p.betMode = 'pot';
+          p.bet = Math.max(10, Math.min(state.pot, p.balance));
+          p.status = `Pozo (${p.bet})`;
+        } else {
+          const raw = Math.max(10, parseInt(msg.amount, 10) || 100);
+          const capped = Math.min(raw, state.pot, p.balance);
+          p.betMode = 'custom';
+          p.bet = capped;
+          p.status = `Apuesta ${capped}`;
+        }
         broadcastState();
       } else if (msg.type === 'hit') {
         if (state.phase !== 'playing') return;
         const current = state.players[state.turnIndex];
-        if (!current || current.id !== conn.peer || current.hand.length >= 5) return;
+        if (!current || current.id !== conn.peer || current.hand.length >= 3) return;
         current.hand.push(deck.pop());
         state.deckCount = deck.length;
         const sc = calcScore(current.hand);
         if (sc === 9) {
           current.reveal = true;
-          current.status = '¡NUEVE!';
-          nextTurn();
-        } else if (current.hand.length >= 5) {
-          current.status = 'Máximo (5)';
-          nextTurn();
+          current.status = '¡NUEVE (3 cartas)!';
         } else {
-          broadcastState();
+          current.status = `Máx. (3) · ${sc} pts`;
         }
+        nextTurn();
       } else if (msg.type === 'stand') {
         if (state.phase !== 'playing') return;
         const current = state.players[state.turnIndex];
@@ -403,14 +471,30 @@
       }
     }
 
+    function sendAction(payload) {
+      if (isHost) {
+        if (payload.type === 'setPot') {
+          state.pot = Math.max(50, parseInt(payload.amount, 10) || 500);
+          state.banner = `El Banca ajustó el pozo a ${state.pot}.`;
+          broadcastState();
+        } else if (payload.type === 'startRound') hostStartRound();
+        else if (payload.type === 'dealSecond') hostDealSecondCards();
+        else if (payload.type === 'dealerHit') hostDealerHit();
+        else if (payload.type === 'resolveRound') hostResolveRound();
+      } else if (hostConn && hostConn.open) {
+        hostConn.send(payload);
+      }
+    }
+
     function broadcastState() {
       Object.entries(clientConns).forEach(([peerId, conn]) => {
         if (!conn.open) return;
+        const isBankerRecipient = peerId === state.bankerId;
         const filtered = {
           ...state,
           dealer: {
             ...state.dealer,
-            hand: state.dealer.hand.map((c, idx) => (!state.dealer.reveal && idx === 0 ? null : c))
+            hand: state.dealer.hand.map((c, idx) => (!state.dealer.reveal && !isBankerRecipient && idx === 0 ? null : c))
           },
           players: state.players.map(p => ({
             ...p,
@@ -425,67 +509,137 @@
       renderAll();
     }
 
-    /* ================= ACCIONES DEL HOST ================= */
+    /* ================= FLUJO DE LA RONDA (NUEVAS REGLAS) ================= */
     function hostStartRound() {
-      if (!isHost || !state.players.length) return;
+      if (!state.players.length) return;
+
+      // Si en la mano anterior un jugador hizo 9 con dos cartas, ahora toma la Banca
+      if (state.pendingNewBankerId) {
+        const nb = state.players.find(p => p.id === state.pendingNewBankerId);
+        if (nb) {
+          state.bankerId = nb.id;
+          state.dealer.name = nb.name + ' (Banca)';
+        }
+        state.pendingNewBankerId = null;
+      }
+
+      deck = createDeck();
+      state.dealer.hand = [deck.pop()]; // 1.ª carta del Banca
+      state.dealer.reveal = false;
+      state.dealer.status = '1.ª carta repartida';
+
       state.players.forEach(p => {
         if (p.balance < 10) p.balance = 1000;
-        p.bet = Math.min(p.bet || 100, p.balance);
-        p.hand = [];
+        p.hand = [deck.pop()]; // 1.ª carta de cada jugador
         p.reveal = false;
+        p.betMode = 'custom';
+        p.bet = Math.min(100, state.pot, p.balance);
         p.status = `Apuesta ${p.bet}`;
       });
-      state.dealer.hand = [];
-      state.dealer.reveal = false;
-      state.dealer.status = '';
+
+      state.deckCount = deck.length;
       state.phase = 'betting';
-      state.banner = 'Jugadores: confirmen su apuesta. Host inicia el reparto.';
+      state.banner = '1.ª carta repartida. Apuesten (menor, igual al pozo o "Como llegue") antes de la 2.ª.';
       broadcastState();
     }
 
-    function hostDealCards() {
-      if (!isHost || !state.players.length) return;
-      deck = createDeck();
-      state.dealer.hand = [deck.pop()];
-      state.dealer.reveal = false;
-      state.dealer.status = '';
+    function hostDealSecondCards() {
+      if (!state.players.length || state.phase !== 'betting') return;
+
+      // Todos reciben obligatoriamente la 2.ª carta
+      state.dealer.hand.push(deck.pop());
       state.players.forEach(p => {
-        p.hand = [deck.pop()];
-        p.reveal = false;
-        p.status = 'En mano';
+        p.hand.push(deck.pop());
+        p.status = '2 cartas';
       });
       state.deckCount = deck.length;
+
+      // Chequear si el Banca hizo 9 con dos cartas
+      const dealerScore2 = calcScore(state.dealer.hand);
+      if (dealerScore2 === 9) {
+        state.dealer.reveal = true;
+        state.dealer.status = '¡NUEVE de 2! No hay lugar';
+        state.pendingNewBankerId = null;
+
+        state.players.forEach(p => {
+          p.reveal = true;
+          const stake = p.betMode === 'llegue' ? state.pot : p.bet;
+          p.balance -= stake;
+          state.pot += stake;
+          p.status = `Pierde -${stake}`;
+        });
+
+        state.phase = 'ended';
+        state.banner = '🚫 ¡Banca hizo 9 con dos cartas! NO HAY LUGAR: todos los demás pierden.';
+        triggerNotice(
+          '🚫',
+          '¡NO HAY LUGAR!',
+          'El Banca hizo 9 con las dos primeras cartas. Todos los demás jugadores pierden su apuesta y se suma al pozo.'
+        );
+        broadcastState();
+        return;
+      }
+
+      // Si algún jugador hizo 9 con 2 cartas: avisar que HAY LUGAR y marcar para tomar la Banca
+      const naturalPlayers = state.players.filter(p => calcScore(p.hand) === 9);
+      if (naturalPlayers.length > 0) {
+        const winner = naturalPlayers[0];
+        naturalPlayers.forEach(p => {
+          p.reveal = true;
+          p.status = '¡9 de 2! Hay lugar';
+        });
+        state.pendingNewBankerId = winner.id;
+        triggerNotice(
+          '🌟',
+          '¡HAY LUGAR!',
+          `${winner.name} hizo 9 con dos cartas. En la próxima mano puede pasar a ser el nuevo Banca.`
+        );
+      }
+
       state.phase = 'playing';
       state.turnIndex = 0;
-      state.banner = `Turno de ${state.players[0].name}`;
+
+      // Saltar automáticamente a quienes ya tienen 9 con 2 cartas
+      while (state.turnIndex < state.players.length && calcScore(state.players[state.turnIndex].hand) === 9) {
+        state.turnIndex++;
+      }
+
+      if (state.turnIndex >= state.players.length) {
+        state.phase = 'dealer';
+        state.dealer.reveal = true;
+        state.banner = 'Turno del Banca: podés pedir 1 carta más (máx. 3) o cerrar.';
+      } else {
+        state.banner = `Turno de ${state.players[state.turnIndex].name} (máx. 3 cartas).`;
+      }
+
       broadcastState();
     }
 
     function nextTurn() {
       state.turnIndex++;
+      while (state.turnIndex < state.players.length && calcScore(state.players[state.turnIndex].hand) === 9) {
+        state.turnIndex++;
+      }
+
       if (state.turnIndex >= state.players.length) {
         state.phase = 'dealer';
         state.dealer.reveal = true;
-        state.banner = 'Tu turno (Crupier): pedí carta o cerrá la mano.';
+        state.banner = 'Turno del Banca: podés pedir 1 carta más (máx. 3) o cerrar y pagar.';
       } else {
-        state.banner = `Turno de ${state.players[state.turnIndex].name}`;
+        state.banner = `Turno de ${state.players[state.turnIndex].name} (máx. 3 cartas).`;
       }
       broadcastState();
     }
 
     function hostDealerHit() {
-      if (!isHost || state.phase !== 'dealer' || state.dealer.hand.length >= 5) return;
+      if (state.phase !== 'dealer' || state.dealer.hand.length >= 3) return;
       state.dealer.hand.push(deck.pop());
       state.deckCount = deck.length;
-      if (calcScore(state.dealer.hand) === 9 || state.dealer.hand.length >= 5) {
-        hostResolveRound();
-        return;
-      }
-      broadcastState();
+      hostResolveRound();
     }
 
     function hostResolveRound() {
-      if (!isHost || state.phase !== 'dealer') return;
+      if (state.phase !== 'dealer') return;
       state.dealer.reveal = true;
       const dScore = calcScore(state.dealer.hand);
       state.dealer.status = dScore === 9 ? '¡NUEVE!' : `Cierra en ${dScore}`;
@@ -493,17 +647,23 @@
       state.players.forEach(p => {
         p.reveal = true;
         const pScore = calcScore(p.hand);
+        // Si apostó "Como llegue", juega por el pozo acumulado actual
+        const stake = p.betMode === 'llegue' ? state.pot : p.bet;
+
         if (pScore > dScore) {
-          p.balance += p.bet;
-          p.status = `Ganó +${p.bet}`;
+          const payout = Math.min(stake, state.pot);
+          p.balance += payout;
+          state.pot = Math.max(0, state.pot - payout);
+          p.status = `Ganó +${payout}`;
         } else {
-          p.balance -= p.bet;
-          p.status = pScore === dScore ? `Empate (-${p.bet})` : `Perdió (-${p.bet})`;
+          p.balance -= stake;
+          state.pot += stake;
+          p.status = pScore === dScore ? `Empate (-${stake})` : `Perdió (-${stake})`;
         }
       });
 
       state.phase = 'ended';
-      state.banner = `Mano terminada. Banca cerró en ${dScore}.`;
+      state.banner = `Mano terminada. Banca cerró en ${dScore}. Pozo actual: ${state.pot}.`;
       broadcastState();
     }
 
@@ -535,7 +695,7 @@
           }
         });
         hostConn.on('close', () => {
-          state.banner = 'Se perdió la conexión con el Crupier.';
+          state.banner = 'Se perdió la conexión con la mesa.';
           renderAll();
         });
       });
@@ -568,10 +728,22 @@
     function renderAll() {
       document.getElementById('centerBanner').textContent = state.banner;
       document.getElementById('deckCount').textContent = state.deckCount;
+      document.getElementById('potDisplay').textContent = state.pot;
+
+      // Mostrar modal de aviso si hay uno nuevo
+      if (state.notice && state.notice.id !== lastNoticeId) {
+        lastNoticeId = state.notice.id;
+        document.getElementById('noticeIcon').textContent = state.notice.icon;
+        document.getElementById('noticeTitle').textContent = state.notice.title;
+        document.getElementById('noticeText').textContent = state.notice.text;
+        const nm = document.getElementById('noticeModal');
+        nm.classList.remove('hidden');
+        nm.classList.add('flex');
+      }
 
       document.getElementById('name-dealer').textContent = '🎩 ' + state.dealer.name;
       document.getElementById('status-dealer').textContent = state.dealer.status || '';
-      const dShow = state.dealer.reveal || isHost;
+      const dShow = state.dealer.reveal || amIBanker();
       document.getElementById('hand-dealer').innerHTML = state.dealer.hand
         .map((c, idx) => renderCardHTML((dShow || idx > 0) ? c : null)).join('');
       const dScoreEl = document.getElementById('score-dealer');
@@ -599,9 +771,11 @@
         }
         seat.classList.remove('opacity-40');
         seat.classList.toggle('active-seat', state.phase === 'playing' && state.turnIndex === i);
-        document.getElementById(`name-${i}`).textContent = (p.id === myId ? '🧑 ' : '👤 ') + p.name;
+        const isBankerBadge = p.id === state.bankerId ? '🎩 ' : (p.id === myId ? '🧑 ' : '👤 ');
+        document.getElementById(`name-${i}`).textContent = isBankerBadge + p.name;
         document.getElementById(`bal-${i}`).textContent = p.balance;
-        document.getElementById(`bet-${i}`).textContent = p.bet ? `💰 Apuesta: ${p.bet}` : '';
+        const betText = p.betMode === 'llegue' ? 'Como llegue' : (p.betMode === 'pot' ? `Pozo (${p.bet})` : p.bet);
+        document.getElementById(`bet-${i}`).textContent = p.bet ? `💰 ${betText}` : '';
         document.getElementById(`status-${i}`).textContent = p.status || '';
 
         const canSeeAll = p.reveal || p.id === myId;
@@ -619,53 +793,86 @@
       renderControls();
     }
 
+    function applyPotChange() {
+      const val = parseInt(document.getElementById('potInput')?.value, 10);
+      if (!val || val < 50) return;
+      sendAction({ type: 'setPot', amount: val });
+    }
+
     function renderControls() {
       const bar = document.getElementById('controlsBar');
-      if (isHost) {
+      const banker = amIBanker();
+
+      if (banker) {
         if (state.phase === 'lobby' || state.phase === 'ended') {
           const disabled = state.players.length === 0;
           bar.innerHTML = `
-            <button onclick="hostStartRound()" ${disabled ? 'disabled' : ''}
-              class="px-6 py-2.5 rounded-xl bg-accent text-bg font-extrabold hover:bg-white disabled:opacity-40 transition">
-              Iniciar ronda de apuestas (${state.players.length}/3)
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-mono text-muted">Pozo:</span>
+              <input id="potInput" type="number" min="50" step="50" value="${state.pot}"
+                class="w-24 bg-bg border border-slate rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-accent focus:outline-none focus:border-accent" />
+              <button onclick="applyPotChange()" class="px-2.5 py-1.5 rounded-lg bg-bg border border-slate text-light hover:border-accent text-xs font-bold transition">
+                Fijar
+              </button>
+            </div>
+            <button onclick="sendAction({type:'startRound'})" ${disabled ? 'disabled' : ''}
+              class="px-5 py-2.5 rounded-xl bg-accent text-bg font-extrabold hover:bg-white disabled:opacity-40 transition">
+              Repartir 1.ª carta (${state.players.length}/3)
             </button>
           `;
         } else if (state.phase === 'betting') {
           bar.innerHTML = `
-            <button onclick="hostDealCards()" class="px-6 py-2.5 rounded-xl bg-accent text-bg font-extrabold hover:bg-white transition">
-              Repartir cartas
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-mono text-muted">Pozo:</span>
+              <input id="potInput" type="number" min="50" step="50" value="${state.pot}"
+                class="w-24 bg-bg border border-slate rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-accent focus:outline-none focus:border-accent" />
+              <button onclick="applyPotChange()" class="px-2.5 py-1.5 rounded-lg bg-bg border border-slate text-light hover:border-accent text-xs font-bold transition">
+                Fijar
+              </button>
+            </div>
+            <button onclick="sendAction({type:'dealSecond'})" class="px-5 py-2.5 rounded-xl bg-accent text-bg font-extrabold hover:bg-white transition">
+              Repartir 2.ª carta
             </button>
           `;
         } else if (state.phase === 'dealer') {
+          const canHit = state.dealer.hand.length < 3;
           bar.innerHTML = `
-            <button onclick="hostDealerHit()" class="px-5 py-2.5 rounded-xl bg-accent text-bg font-extrabold hover:bg-white transition">
-              Pedir carta (Banca)
-            </button>
-            <button onclick="hostResolveRound()" class="px-5 py-2.5 rounded-xl bg-bg border border-slate text-white hover:border-accent hover:text-accent font-bold transition">
+            ${canHit ? `<button onclick="sendAction({type:'dealerHit'})" class="px-5 py-2.5 rounded-xl bg-accent text-bg font-extrabold hover:bg-white transition">
+              Pedir 3.ª carta (Banca)
+            </button>` : ''}
+            <button onclick="sendAction({type:'resolveRound'})" class="px-5 py-2.5 rounded-xl bg-bg border border-slate text-white hover:border-accent hover:text-accent font-bold transition">
               Cerrar y pagar
             </button>
           `;
         } else {
-          bar.innerHTML = `<span class="text-muted font-mono">Esperando jugada de los invitados...</span>`;
+          bar.innerHTML = `<span class="text-muted font-mono">Esperando jugada de los jugadores...</span>`;
         }
       } else {
         const me = state.players.find(p => p.id === myId);
         if (!me) {
-          bar.innerHTML = `<span class="text-muted font-mono">Conectando...</span>`;
+          bar.innerHTML = `<span class="text-muted font-mono">${state.banner}</span>`;
           return;
         }
         if (state.phase === 'betting') {
+          const halfPot = Math.max(10, Math.floor(state.pot / 2));
           bar.innerHTML = `
-            <span class="font-mono text-muted">Tu apuesta:</span>
-            <button onclick="sendToHost({type:'bet', amount:50})" class="px-3 py-1.5 rounded-lg bg-bg border border-slate text-light hover:border-accent font-mono font-bold">50</button>
-            <button onclick="sendToHost({type:'bet', amount:100})" class="px-3 py-1.5 rounded-lg bg-bg border border-slate text-light hover:border-accent font-mono font-bold">100</button>
-            <button onclick="sendToHost({type:'bet', amount:200})" class="px-3 py-1.5 rounded-lg bg-bg border border-slate text-light hover:border-accent font-mono font-bold">200</button>
+            <span class="font-mono text-muted text-xs">Apostar (antes de 2.ª):</span>
+            <button onclick="sendToHost({type:'bet', mode:'custom', amount:${halfPot}})" class="px-3 py-1.5 rounded-lg bg-bg border border-slate text-light hover:border-accent font-mono font-bold text-xs">
+              Menor (${halfPot})
+            </button>
+            <button onclick="sendToHost({type:'bet', mode:'pot'})" class="px-3 py-1.5 rounded-lg bg-bg border border-slate text-white hover:border-accent font-mono font-bold text-xs">
+              Igual al pozo (${state.pot})
+            </button>
+            <button onclick="sendToHost({type:'bet', mode:'llegue'})" class="px-3 py-1.5 rounded-lg bg-accent/15 border border-accent text-accent hover:bg-accent hover:text-bg font-mono font-bold text-xs">
+              Como llegue
+            </button>
           `;
         } else if (state.phase === 'playing' && state.players[state.turnIndex]?.id === myId) {
+          const canHit = me.hand.length < 3;
           bar.innerHTML = `
-            <button onclick="sendToHost({type:'hit'})" class="px-5 py-2.5 rounded-xl bg-accent text-bg font-extrabold hover:bg-white transition">
-              Pedir carta
-            </button>
+            ${canHit ? `<button onclick="sendToHost({type:'hit'})" class="px-5 py-2.5 rounded-xl bg-accent text-bg font-extrabold hover:bg-white transition">
+              Pedir 3.ª carta
+            </button>` : ''}
             <button onclick="sendToHost({type:'stand'})" class="px-5 py-2.5 rounded-xl bg-bg border border-slate text-white hover:border-accent hover:text-accent font-bold transition">
               Plantarse
             </button>
@@ -684,6 +891,10 @@
 
     document.getElementById('rulesModal').addEventListener('click', (e) => {
       if (e.target.id === 'rulesModal') toggleRules(false);
+    });
+
+    document.getElementById('noticeModal').addEventListener('click', (e) => {
+      if (e.target.id === 'noticeModal') closeNotice();
     });
 
     /* ================= AUTO-COMPLETAR CÓDIGO DESDE EL LINK ================= */
