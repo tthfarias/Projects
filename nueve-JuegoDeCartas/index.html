@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Il Gioco del Nove — Mesa Clásica</title>
+  <title>Nueve tallado</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -181,7 +181,7 @@
   <main id="gameScreen" class="wood-table hidden flex-1 relative min-h-screen w-full p-2.5 sm:p-4 select-none">
     <div class="max-w-6xl mx-auto h-full min-h-[94vh] flex flex-col justify-between relative">
 
-      <!-- BARRA SUPERIOR: Ajustes, Link de sala, Cartas de la Banca -->
+      <!-- BARRA SUPERIOR: Ajustes, Link de sala, Cartas del rival superior / Banca -->
       <div class="flex items-start justify-between gap-2 z-10">
         <!-- Izquierda superior -->
         <div class="flex items-center gap-1.5">
@@ -193,25 +193,25 @@
           </button>
         </div>
 
-        <!-- Cartas de la Banca (Arriba centro) -->
+        <!-- Cartas de arriba -->
         <div class="flex flex-col items-center">
           <div id="hand-dealer" class="flex items-center justify-center gap-1.5 sm:gap-2.5 min-h-[92px] sm:min-h-[126px]"></div>
           <div id="status-dealer" class="text-[11px] font-mono font-bold text-yellow-300 drop-shadow mt-1 h-4 text-center"></div>
         </div>
 
-        <!-- Placa y puntaje de la Banca (Arriba derecha) -->
+        <!-- Placa y puntaje de arriba (derecha) -->
         <div class="flex items-center gap-2">
           <div class="flex flex-col items-end">
             <div class="player-pill px-3 py-1 rounded-full text-xs font-extrabold text-white truncate max-w-[110px] sm:max-w-[140px]">
-              <span id="name-dealer">Banca</span>
+              <span id="name-dealer">Esperando...</span>
             </div>
             <div class="flex items-center gap-2 mt-1">
               <span class="text-[10px] font-mono text-amber-100/80 uppercase">Pts</span>
-              <span id="score-dealer" class="text-2xl sm:text-4xl font-black text-white leading-none drop-shadow">?</span>
+              <span id="score-dealer" class="text-2xl sm:text-4xl font-black text-white leading-none drop-shadow">-</span>
             </div>
           </div>
           <div id="avatar-dealer" class="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-red-600 border-2 border-orangeBtn flex items-center justify-center text-2xl sm:text-3xl shadow-lg">
-            🎩
+            ⏳
           </div>
         </div>
       </div>
@@ -847,20 +847,13 @@
         nm.classList.add('flex');
       }
 
-      // Banca (Arriba)
       const banker = amIBanker();
-      document.getElementById('name-dealer').textContent = state.dealer.name;
-      document.getElementById('status-dealer').textContent = state.dealer.status || '';
-      const dShow = state.dealer.reveal || banker;
-      document.getElementById('hand-dealer').innerHTML = state.dealer.hand
-        .map((c, idx) => renderCardHTML((dShow || idx > 0) ? c : null, 'lg')).join('');
-      document.getElementById('score-dealer').textContent =
-        state.dealer.hand.length && dShow ? calcScore(state.dealer.hand) : (state.dealer.hand.length ? '?' : '0');
-      document.getElementById('avatar-dealer').classList.toggle('active-glow', state.phase === 'dealer');
-
-      // Tu mano principal (Abajo)
       const me = state.players.find(p => p.id === myId);
+      let topPlayer = null;
+      let middlePlayers = [];
+
       if (me) {
+        // Sos invitado: vos abajo, la Banca arriba, los demás en el centro
         document.getElementById('myPill').textContent = me.name;
         document.getElementById('myBalanceText').textContent = `💰 ${me.balance}`;
         document.getElementById('myScoreText').textContent = me.hand.length ? calcScore(me.hand) : '0';
@@ -870,23 +863,59 @@
         document.getElementById('myHand').innerHTML = me.hand.map(c => renderCardHTML(c, 'lg')).join('');
         const isMyTurn = state.phase === 'playing' && state.players[state.turnIndex]?.id === myId;
         document.getElementById('myAvatar').classList.toggle('active-glow', isMyTurn);
+
+        // Arriba va la Banca
+        document.getElementById('name-dealer').textContent = state.dealer.name;
+        document.getElementById('status-dealer').textContent = state.dealer.status || '';
+        const dShow = state.dealer.reveal || banker;
+        document.getElementById('hand-dealer').innerHTML = state.dealer.hand
+          .map((c, idx) => renderCardHTML((dShow || idx > 0) ? c : null, 'lg')).join('');
+        document.getElementById('score-dealer').textContent =
+          state.dealer.hand.length && dShow ? calcScore(state.dealer.hand) : (state.dealer.hand.length ? '?' : '0');
+        document.getElementById('avatar-dealer').textContent = '🎩';
+        document.getElementById('avatar-dealer').classList.toggle('active-glow', state.phase === 'dealer');
+
+        middlePlayers = state.players.filter(p => p.id !== myId);
       } else {
+        // Sos el creador / Banca: vos abajo, el primer invitado arriba, el resto en el centro
         document.getElementById('myPill').textContent = `${myName} (Banca)`;
         document.getElementById('myBalanceText').textContent = `Pozo: ${state.pot}`;
         document.getElementById('myScoreText').textContent = state.dealer.hand.length ? calcScore(state.dealer.hand) : '0';
-        document.getElementById('myStatusText').textContent = 'Sos la Banca de la mesa';
+        document.getElementById('myStatusText').textContent = state.dealer.status || 'Sos la Banca de la mesa';
         document.getElementById('myBetLabel').textContent = '';
         document.getElementById('myHand').innerHTML = state.dealer.hand.map(c => renderCardHTML(c, 'lg')).join('');
         document.getElementById('myAvatar').classList.toggle('active-glow', state.phase === 'dealer');
+
+        topPlayer = state.players[0] || null;
+        middlePlayers = state.players.slice(1);
+
+        if (topPlayer) {
+          const topIdx = 0;
+          const isTopTurn = state.phase === 'playing' && state.turnIndex === topIdx;
+          document.getElementById('name-dealer').textContent = topPlayer.name;
+          document.getElementById('status-dealer').textContent = topPlayer.status || '';
+          document.getElementById('hand-dealer').innerHTML = topPlayer.hand
+            .map((c, idx) => renderCardHTML((topPlayer.reveal || idx > 0) ? c : null, 'lg')).join('');
+          document.getElementById('score-dealer').textContent =
+            topPlayer.hand.length && topPlayer.reveal ? calcScore(topPlayer.hand) : (topPlayer.hand.length ? '?' : '0');
+          document.getElementById('avatar-dealer').textContent = '👤';
+          document.getElementById('avatar-dealer').classList.toggle('active-glow', isTopTurn);
+        } else {
+          document.getElementById('name-dealer').textContent = 'Esperando rival...';
+          document.getElementById('status-dealer').textContent = '';
+          document.getElementById('hand-dealer').innerHTML = '';
+          document.getElementById('score-dealer').textContent = '-';
+          document.getElementById('avatar-dealer').textContent = '⏳';
+          document.getElementById('avatar-dealer').classList.remove('active-glow');
+        }
       }
 
       // Otros jugadores en el centro
-      const others = state.players.filter(p => p.id !== myId);
       const row = document.getElementById('otherPlayersRow');
-      if (!others.length) {
+      if (!middlePlayers.length) {
         row.innerHTML = '';
       } else {
-        row.innerHTML = others.map(p => {
+        row.innerHTML = middlePlayers.map(p => {
           const idx = state.players.findIndex(x => x.id === p.id);
           const isTurn = state.phase === 'playing' && state.turnIndex === idx;
           const betTxt = p.betMode === 'llegue' ? 'Como llegue' : p.bet;
