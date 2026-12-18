@@ -14,12 +14,10 @@
         extend: {
           fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
-            bg: '#0e0f11',
-            panel: '#17181c',
-            panel2: '#1f2127',
-            border: '#2a2d35',
-            gold: '#e6b34d',
-            goldDim: '#b98a2e'
+            bg: '#FFDBBB',
+            panel: '#CCBEB1',
+            accent: '#997E67',
+            dark: '#664930'
           }
         }
       }
@@ -27,24 +25,24 @@
   </script>
   <style>
     * { box-sizing: border-box; }
-    body { background-color: #0e0f11; color: #f2f2f2; font-family: 'Inter', sans-serif; }
+    body { background-color: #FFDBBB; color: #664930; font-family: 'Inter', sans-serif; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-gold selection:text-bg">
+<body class="min-h-screen flex flex-col selection:bg-dark selection:text-bg">
 
   <!-- HEADER -->
-  <header class="sticky top-0 z-20 bg-bg/85 backdrop-blur-md border-b border-border px-4 py-4">
+  <header class="sticky top-0 z-20 bg-bg/90 backdrop-blur-md border-b border-accent/40 px-4 py-4">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-4">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-panel2 border border-border flex items-center justify-center text-gold font-black">
+        <div class="w-9 h-9 rounded-xl bg-dark text-bg flex items-center justify-center font-black">
           &lt;/&gt;
         </div>
-        <span class="font-extrabold text-lg tracking-tight">Portafolio <span class="text-gold">Web</span></span>
+        <span class="font-extrabold text-lg tracking-tight text-dark">Portafolio <span class="text-accent">Web</span></span>
       </div>
 
       <div class="flex items-center gap-2 text-xs sm:text-sm">
         <a id="githubProfileLink" href="https://github.com/TU-USUARIO" target="_blank" rel="noopener noreferrer"
-           class="px-3.5 py-2 rounded-xl bg-panel2 border border-border text-neutral-200 hover:border-gold hover:text-gold font-semibold transition">
+           class="px-3.5 py-2 rounded-xl bg-panel border border-accent/50 text-dark hover:bg-dark hover:text-bg font-semibold transition">
           GitHub ↗
         </a>
       </div>
@@ -56,13 +54,13 @@
 
     <!-- PRESENTACIÓN -->
     <section class="space-y-3 max-w-2xl">
-      <span class="inline-block text-[11px] uppercase tracking-widest text-gold bg-gold/10 border border-gold/30 px-3 py-1 rounded-full font-bold">
+      <span class="inline-block text-[11px] uppercase tracking-widest text-bg bg-accent px-3 py-1 rounded-full font-bold">
         Proyectos disponibles
       </span>
-      <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
-        Aplicaciones y herramientas <span class="text-gold">en vivo</span>
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight text-dark">
+        Aplicaciones y herramientas <span class="text-accent">en vivo</span>
       </h1>
-      <p class="text-neutral-400 text-sm sm:text-base leading-relaxed">
+      <p class="text-dark/80 text-sm sm:text-base leading-relaxed">
         Elegí cualquier tarjeta para abrir el proyecto directamente. Todas las apps están pensadas para funcionar rápido tanto en celular como en PC.
       </p>
     </section>
@@ -76,8 +74,8 @@
   </main>
 
   <!-- FOOTER -->
-  <footer class="border-t border-border px-4 py-6 text-center text-xs text-neutral-500">
-    Hecho para <a id="footerGithub" href="https://github.com/TU-USUARIO" target="_blank" rel="noopener noreferrer" class="text-neutral-300 hover:text-gold underline">GitHub Pages</a>
+  <footer class="border-t border-accent/40 px-4 py-6 text-center text-xs text-dark/75">
+    Hecho para <a id="footerGithub" href="https://github.com/TU-USUARIO" target="_blank" rel="noopener noreferrer" class="text-dark font-semibold hover:text-accent underline">GitHub Pages</a>
   </footer>
 
   <script>
@@ -91,10 +89,10 @@
         emoji: '💈',
         description: 'Control de ingresos, gastos y ganancia neta mensual en ARS con carga rápida en 1 toque, gráficos acumulativos y backup JSON.',
         tags: ['HTML', 'Tailwind', 'Chart.js', 'LocalStorage'],
-        url: `./barber/`,
-        repo: `https://github.com/${GITHUB_USER}/${GITHUB_USER}.github.io/tree/main/barber`,
-        status: ''
-      },
+        url: './barbercash/',
+        repo: `https://github.com/${GITHUB_USER}/${GITHUB_USER}.github.io/tree/main/barbercash`,
+        status: 'En vivo'
+      }
     ];
 
     // ================= LÓGICA =================
@@ -112,8 +110,8 @@
           <button onclick="setCategory('${cat}')"
             class="px-4 py-1.5 rounded-full text-xs font-bold border transition ${
               active
-                ? 'bg-gold text-bg border-gold'
-                : 'bg-panel2 text-neutral-300 border-border hover:border-gold hover:text-white'
+                ? 'bg-dark text-bg border-dark'
+                : 'bg-panel text-dark border-accent/50 hover:border-dark hover:bg-accent hover:text-bg'
             }">
             ${cat}
           </button>
@@ -134,37 +132,37 @@
         : PROJECTS.filter(p => p.category === activeCategory);
 
       grid.innerHTML = filtered.map(p => `
-        <article class="group bg-panel border border-border hover:border-gold/70 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all hover:-translate-y-0.5 shadow-lg">
+        <article class="group bg-panel border border-accent/50 hover:border-dark rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all hover:-translate-y-0.5 shadow-md">
           <div class="space-y-3">
             <div class="flex items-start justify-between gap-2">
-              <div class="w-11 h-11 rounded-xl bg-panel2 border border-border flex items-center justify-center text-2xl">
+              <div class="w-11 h-11 rounded-xl bg-bg border border-accent/40 flex items-center justify-center text-2xl">
                 ${p.emoji}
               </div>
-                   <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-panel2 border border-border text-gold">
-                    <span class="w-2 h-2 rounded-full bg-[#3ddc84] animate-pulse"></span>
-                      ${p.status}
-                  </span>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-bg border border-accent/40 text-dark">
+                <span class="w-2 h-2 rounded-full bg-[#3ddc84] animate-pulse"></span>
+                ${p.status}
+              </span>
             </div>
 
             <div>
-              <h2 class="text-lg font-extrabold text-white group-hover:text-gold transition">${p.title}</h2>
-              <p class="text-xs sm:text-sm text-neutral-400 mt-1.5 leading-relaxed">
+              <h2 class="text-lg font-extrabold text-dark group-hover:text-accent transition">${p.title}</h2>
+              <p class="text-xs sm:text-sm text-dark/80 mt-1.5 leading-relaxed">
                 ${p.description}
               </p>
             </div>
 
             <div class="flex flex-wrap gap-1.5">
-              ${p.tags.map(t => `<span class="text-[11px] px-2 py-0.5 rounded-lg bg-bg border border-border text-neutral-300">${t}</span>`).join('')}
+              ${p.tags.map(t => `<span class="text-[11px] px-2 py-0.5 rounded-lg bg-bg border border-accent/30 text-dark font-medium">${t}</span>`).join('')}
             </div>
           </div>
 
-          <div class="flex items-center gap-2 pt-2 border-t border-border">
+          <div class="flex items-center gap-2 pt-2 border-t border-accent/30">
             <a href="${p.url}" target="_blank" rel="noopener noreferrer"
-               class="flex-1 text-center py-2.5 px-3 rounded-xl bg-gold text-bg text-xs font-extrabold hover:bg-goldDim transition">
+               class="flex-1 text-center py-2.5 px-3 rounded-xl bg-dark text-bg text-xs font-extrabold hover:bg-accent transition">
               Abrir proyecto ↗
             </a>
             <a href="${p.repo}" target="_blank" rel="noopener noreferrer"
-               class="py-2.5 px-3 rounded-xl bg-panel2 border border-border text-neutral-300 hover:border-gold hover:text-gold text-xs font-bold transition">
+               class="py-2.5 px-3 rounded-xl bg-bg border border-accent/50 text-dark hover:bg-accent hover:text-bg text-xs font-bold transition">
               Código
             </a>
           </div>
