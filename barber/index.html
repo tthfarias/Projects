@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>BarberCash — Gestión Dinámica para Barberos</title>
+<title> BarberCash </title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -64,7 +64,7 @@
       </div>
       <div>
         <span class="font-extrabold text-lg tracking-tight">Barber<span class="text-gold">Cash</span></span>
-        <span class="hidden sm:inline-block ml-2 text-[11px] uppercase tracking-widest text-neutral-400 bg-panel2 px-2 py-0.5 rounded-full border border-border">ARS Live</span>
+        <span class="hidden sm:inline-block ml-2 text-[11px] uppercase tracking-widest text-neutral-400 bg-panel2 px-2 py-0.5 rounded-full border border-border">ARS</span>
       </div>
     </div>
 
@@ -97,20 +97,20 @@
 
       <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
         <button onclick="goCurrentMonth()" id="btnTodayMonth" class="hidden text-xs font-semibold px-3 py-2 rounded-xl bg-panel2 border border-border text-neutral-300 hover:border-gold hover:text-gold transition">
-          Volver a hoy
+          Fecha Actual
         </button>
         <button onclick="openModal('out')" class="flex-1 sm:flex-none text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl bg-barberRed/15 border border-barberRed/40 text-barberRed hover:bg-barberRed hover:text-white transition active:scale-95">
-          － Registrar Gasto
+          Registrar Gasto
         </button>
       </div>
     </div>
 
-    <!-- BARRA DE CARGA ULTRA-RÁPIDA DE CORTES (1 TOQUE) -->
+    <!-- BARRA DE CARGA ULTRA-RÁPIDA DE CORTES -->
     <section class="bg-gradient-to-br from-panel via-panel to-[#1d1b15] border border-gold/30 rounded-2xl p-4 shadow-lg">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-gold animate-pulse"></span>
-          <h3 class="text-sm font-extrabold uppercase tracking-wider text-gold">Carga rápida de corte (1 toque)</h3>
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-gold">Carga rápida</h3>
         </div>
         <!-- Selector rápido de método de pago para el toque rápido -->
         <div class="flex items-center gap-1.5 bg-bg/80 p-1 rounded-xl border border-border self-start sm:self-auto" id="quickPaySelector">
@@ -172,8 +172,8 @@
       <div class="lg:col-span-3 bg-panel border border-border rounded-2xl p-4">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h3 class="text-sm font-bold text-white">Evolución Acumulativa del Mes (Día 1 al 31)</h3>
-            <p class="text-xs text-neutral-400">Crecimiento acumulado de ingresos vs ganancia neta</p>
+            <h3 class="text-sm font-bold text-white">Evolución Acumulativa del Mes </h3>
+            <p class="text-xs text-neutral-400">Crecimiento acumulado de ingresos - ganancia neta</p>
           </div>
           <div class="flex items-center gap-1 bg-panel2 p-1 rounded-xl border border-border text-xs">
             <button id="chartModeCum" onclick="setChartMode('cum')" class="px-2.5 py-1 rounded-lg font-bold bg-gold text-bg transition">Acumulado</button>
@@ -193,7 +193,7 @@
         <div id="donutContainer" class="relative h-64 w-full flex items-center justify-center">
           <canvas id="donutChart"></canvas>
           <div id="donutEmpty" class="hidden text-center text-xs text-neutral-500 px-4">
-            Sin gastos registrados en este mes.<br>¡Todo ganancia limpia! 💈
+            Sin gastos registrados en este mes.<br> Ganancia 💈
           </div>
         </div>
       </div>
@@ -241,7 +241,7 @@
       <!-- Precios rápidos -->
       <div class="bg-panel border border-border rounded-2xl p-5">
         <h3 class="text-base font-extrabold text-gold mb-1">💈 Precios rápidos de servicios</h3>
-        <p class="text-xs text-neutral-400 mb-4">Estos servicios aparecen en la barra de carga rápida (1 toque) y autocompletan el formulario.</p>
+        <p class="text-xs text-neutral-400 mb-4">Servicios de carga rapida</p>
         <div id="priceRows" class="space-y-2.5"></div>
         <div class="flex flex-wrap gap-2.5 mt-4">
           <button onclick="addPriceRow()" class="px-4 py-2.5 rounded-xl bg-panel2 border border-border text-sm font-semibold hover:border-gold hover:text-gold transition">+ Agregar servicio</button>
@@ -252,7 +252,7 @@
       <!-- Respaldo, reportes y demo -->
       <div class="bg-panel border border-border rounded-2xl p-5 space-y-4">
         <div>
-          <h3 class="text-base font-extrabold text-white mb-1">💾 Respaldo y Reportes (Celular ↔ Laptop)</h3>
+          <h3 class="text-base font-extrabold text-white mb-1">💾 Respaldo y Reportes </h3>
           <p class="text-xs text-neutral-400">Exportá tus registros en Excel (CSV), guardá una copia local o enviátela por correo electrónico para descargarla desde otro dispositivo.</p>
         </div>
 
@@ -262,7 +262,7 @@
         </div>
 
         <button onclick="sendBackupByEmail()" class="w-full px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-extrabold transition flex items-center justify-center gap-2 shadow-sm">
-          <span>✉️ Enviar respaldo por Mail</span>
+          <span> Enviar respaldo por Mail </span>
         </button>
 
         <div class="pt-2 border-t border-border">
@@ -573,7 +573,7 @@ function render(animate = false) {
   const daysInMonth = new Date(curDate.getFullYear(), curDate.getMonth() + 1, 0).getDate();
   document.getElementById('monthLabel').textContent = `${MESES[curDate.getMonth()]} ${curDate.getFullYear()}`;
   document.getElementById('monthDaysInfo').textContent = isCurrentMonth
-    ? `Día ${today.getDate()} de ${daysInMonth} · Acumulado en vivo`
+    ? `Día ${today.getDate()} de ${daysInMonth} · Acumulado `
     : `${daysInMonth} días · Cierre mensual`;
 
   const list = getMonthMovs();
@@ -1198,7 +1198,7 @@ function savePrices() {
   saveStorage();
   renderPrices();
   renderOneTapBar();
-  toast('Lista de precios actualizada ✅');
+  toast('Lista de precios actualizada ');
 }
 
 /* ================= EXPORTAR / IMPORTAR / MAIL / DATOS EJEMPLO ================= */
@@ -1249,7 +1249,7 @@ async function sendBackupByEmail() {
         text: `Adjunto copia de seguridad de BarberCash con ${movs.length} movimientos.`,
         files: [archivo]
       });
-      toast('Respaldo compartido ✅');
+      toast('Respaldo compartido');
       return;
     } catch (err) {
       if (err.name === 'AbortError') return;
@@ -1356,7 +1356,7 @@ function loadDemoData() {
   saveStorage();
   switchTab('dash');
   render(true);
-  toast(`Se cargaron ${demo.length} movimientos de ejemplo ✨`);
+  toast(`Se cargaron ${demo.length} movimientos de ejemplo `);
 }
 
 /* ================= TOAST ================= */
